@@ -22,14 +22,15 @@ const MyWork = () => {
   const [validationMsg, setValidationMsg] = useState('');
   const [showHint, setShowHint] = useState(false);
 
+  // ✅ CORRETTO: pyodideRef è un useRef, non una promise
   const pyodideRef = useRef<any>(null);
 
   // Load Pyodide once
   useEffect(() => {
     const init = async () => {
-      if (window.loadPyodide && !pyodideRef.current) {
+      if ((window as any).loadPyodide && !pyodideRef.current) {
         try {
-          pyodideRef.current = await window.loadPyodide({
+          pyodideRef.current = await (window as any).loadPyodide({
             indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.25.0/full/',
           });
         } catch (e) {
