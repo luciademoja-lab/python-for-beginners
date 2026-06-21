@@ -1,0 +1,45 @@
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import './Navbar.css';
+
+const Navbar = () => {
+  const { isAuthenticated, userEmail, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
+
+  return (
+    <nav className="navbar glass-panel">
+      <div className="navbar-brand">
+        <Link to="/">Python for Beginners</Link>
+      </div>
+      <ul className="navbar-links">
+        {isAuthenticated && (
+          <>
+            <li><Link to="/my-work">My Work</Link></li>
+            <li><Link to="/scores">Scores</Link></li>
+            <li><Link to="/cheat-sheet">Cheat Sheet</Link></li>
+          </>
+        )}
+      </ul>
+      <div className="navbar-auth">
+        {isAuthenticated ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <span style={{ color: 'var(--text-color)', fontWeight: 500 }}>Hi, {userEmail}</span>
+            <button onClick={handleLogout} className="btn-secondary">Logout</button>
+          </div>
+        ) : (
+          <>
+            <Link to="/login" className="btn-secondary">Login</Link>
+            <Link to="/register" className="btn-primary">Register</Link>
+          </>
+        )}
+      </div>
+    </nav>
+  );
+};
+
+export default Navbar;
