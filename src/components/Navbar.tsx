@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import './Navbar.css';
 
 const Navbar = () => {
-  const { isAuthenticated, userEmail, logout } = useAuth();
+  const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -22,13 +22,14 @@ const Navbar = () => {
             <li><Link to="/my-work">My Work</Link></li>
             <li><Link to="/scores">Scores</Link></li>
             <li><Link to="/cheat-sheet">Cheat Sheet</Link></li>
+            <li><Link to="/coaching">Coaching</Link></li>
           </>
         )}
       </ul>
       <div className="navbar-auth">
         {isAuthenticated ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <span style={{ color: 'var(--text-color)', fontWeight: 500 }}>Hi, {userEmail}</span>
+            <span style={{ color: 'var(--text-color)', fontWeight: 500 }}>Hi, {user?.name ?? user?.email}</span>
             <button onClick={handleLogout} className="btn-secondary">Logout</button>
           </div>
         ) : (

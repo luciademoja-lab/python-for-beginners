@@ -1,0 +1,216 @@
+.coaching-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.coaching-hero {
+  text-align: center;
+  padding: 2rem 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.coaching-hero-badge {
+  display: inline-block;
+  background: var(--primary-color);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.3rem 0.8rem;
+  border-radius: 9999px;
+  margin-bottom: 0.8rem;
+}
+
+.coaching-hero h1 {
+  font-size: 2.2rem;
+  margin: 0.5rem 0;
+  background: linear-gradient(135deg, var(--primary-hover), #fff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.coaching-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+}
+
+.coaching-price-tag {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #ffb400;
+  margin-bottom: 1rem;
+}
+
+.coaching-meta span {
+  display: inline-block;
+  margin: 0 0.6rem;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+
+/* Calendar */
+.calendar-panel {
+  padding: 1.5rem;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.cal-nav-btn {
+  background: var(--primary-color);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 0.3rem 0.6rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.4rem;
+}
+
+.cal-day-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.cal-day {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+
+.cal-day.available:hover {
+  background: rgba(255,255,255,0.15);
+}
+
+.cal-day.disabled {
+  background: rgba(255,255,255,0.03);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+.cal-day.selected {
+  background: var(--primary-color);
+  color: #fff;
+}
+
+.calendar-hint {
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* Timeslots */
+.timeslots-panel {
+  padding: 1.5rem;
+}
+
+.timeslots-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.timeslot-btn {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.timeslot-btn.selected {
+  background: var(--primary-color);
+  color: #fff;
+}
+
+.booking-summary {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.btn-primary.book-btn {
+  margin-top: 0.8rem;
+  align-self: flex-start;
+  background: var(--primary-color);
+  color: #fff;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* Confirmation */
+.coaching-confirmation {
+  padding: 2rem;
+  text-align: center;
+}
+
+.confirmation-icon {
+  font-size: 3rem;
+  margin-bottom: 0.8rem;
+}
+
+.confirmation-details {
+  margin: 1rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.conf-label {
+  font-weight: 600;
+  margin-right: 0.5rem;
+}
+
+.zoom-notice {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .coaching-page {
+    padding: 1rem;
+  }
+
+  .calendar-grid {
+    grid-template-columns: repeat(7, 1fr);
+  }
+}

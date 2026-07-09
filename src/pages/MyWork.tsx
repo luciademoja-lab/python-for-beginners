@@ -2,35 +2,91 @@
 import { useState, useEffect, useRef } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { python } from '@codemirror/lang-python';
+import { api } from '../api/client';
 import './MyWork.css';
-import exercisesData from '../data/exercises.json';
+
+interface Exercise {
+  title: string;
+  description: string;
+  starterCode: string;
+  hint: string;
+  testCode: string;
+}
+
+interface Module {
+  moduleTitle: string;
+  moduleDesc: string;
+  exercises: Exercise[];
+}
+
+interface Progress {
+  unlockedModuleIdx: number;
+  unlockedExerciseIdx: number;
+  totalPoints: number;
+}
+
+// Minimal typing for the Pyodide runtime loaded from the CDN
+interface Pyodide {
+  runPythonAsync(code: string): Promise<unknown>;
+  setStdout(opts: { batched: (msg: string) => void }): void;
+  globals: { set(name: string, value: unknown): void };
+}
+
+type PyodideWindow = Window & {
+  loadPyodide?: (opts: { indexURL: string }) => Promise<Pyodide>;
+};
 
 const MyWork = () => {
-  // Navigation & Locking state
-  const [unlockedModuleIdx, setUnlockedModuleIdx] = useState(() => parseInt(localStorage.getItem('unlockedModuleIdx') || '0', 10));
-  const [unlockedExerciseIdx, setUnlockedExerciseIdx] = useState(() => parseInt(localStorage.getItem('unlockedExerciseIdx') || '0', 10));
+  // Server data
+  const [modules, setModules] = useState<Module[] | null>(null);
+  const [loadError, setLoadError] = useState('');
 
-  const [selectedModuleIdx, setSelectedModuleIdx] = useState(() => parseInt(localStorage.getItem('unlockedModuleIdx') || '0', 10));
-  const [selectedExerciseIdx, setSelectedExerciseIdx] = useState(() => parseInt(localStorage.getItem('unlockedExerciseIdx') || '0', 10));
-
-  const currentExercise = exercisesData[selectedModuleIdx].exercises[selectedExerciseIdx];
+  // Navigation & locking state (loaded from the server)
+  const [unlockedModuleIdx, setUnlockedModuleIdx] = useState(0);
+  const [unlockedExerciseIdx, setUnlockedExerciseIdx] = useState(0);
+  const [totalPoints, setTotalPoints] = useState(0);
+  const [selectedModuleIdx, setSelectedModuleIdx] = useState(0);
+  const [selectedExerciseIdx, setSelectedExerciseIdx] = useState(0);
 
   // Editor / run state
-  const [code, setCode] = useState(currentExercise.starterCode);
+  const [code, setCode] = useState('');
   const [output, setOutput] = useState('Ready to run…');
   const [isRunning, setIsRunning] = useState(false);
   const [validationMsg, setValidationMsg] = useState('');
   const [showHint, setShowHint] = useState(false);
 
-  // ✅ CORRETTO: pyodideRef è un useRef, non una promise
-  const pyodideRef = useRef<any>(null);
+  const pyodideRef = useRef<Pyodide | null>(null);
+
+  const currentExercise = modules?.[selectedModuleIdx]?.exercises[selectedExerciseIdx];
+
+  // Load exercises + progress from the API
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const [mods, progress] = await Promise.all([
+          api.get<Module[]>('/api/exercises'),
+          api.get<Progress>('/api/progress'),
+        ]);
+        setModules(mods);
+        setUnlockedModuleIdx(progress.unlockedModuleIdx);
+        setUnlockedExerciseIdx(progress.unlockedExerciseIdx);
+        setTotalPoints(progress.totalPoints);
+        setSelectedModuleIdx(progress.unlockedModuleIdx);
+        setSelectedExerciseIdx(progress.unlockedExerciseIdx);
+      } catch {
+        setLoadError('Could not load your exercises. Please try again.');
+      }
+    };
+    load();
+  }, []);
 
   // Load Pyodide once
   useEffect(() => {
     const init = async () => {
-      if ((window as any).loadPyodide && !pyodideRef.current) {
+      const w = window as PyodideWindow;
+      if (w.loadPyodide && !pyodideRef.current) {
         try {
-          pyodideRef.current = await (window as any).loadPyodide({
+          pyodideRef.current = await w.loadPyodide({
             indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.25.0/full/',
           });
         } catch (e) {
@@ -41,39 +97,33 @@ const MyWork = () => {
     init();
   }, []);
 
-  // Save progress
+  // Reset editor when exercise changes
   useEffect(() => {
-    localStorage.setItem('unlockedModuleIdx', unlockedModuleIdx.toString());
-    localStorage.setItem('unlockedExerciseIdx', unlockedExerciseIdx.toString());
-  }, [unlockedModuleIdx, unlockedExerciseIdx]);
-
-  // Reset when exercise changes
-  useEffect(() => {
+    if (!currentExercise) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional editor reset on exercise change
     setCode(currentExercise.starterCode);
     setOutput('Ready to run…');
     setValidationMsg('');
     setShowHint(false);
-  }, [selectedModuleIdx, selectedExerciseIdx]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedModuleIdx, selectedExerciseIdx, modules]);
 
-  const unlockNext = () => {
-    const module = exercisesData[selectedModuleIdx];
-    let nextModIdx = selectedModuleIdx;
-    let nextExIdx = selectedExerciseIdx + 1;
-
-    if (nextExIdx >= module.exercises.length) {
-      nextModIdx += 1;
-      nextExIdx = 0;
-    }
-
-    if (nextModIdx < exercisesData.length) {
-      if (nextModIdx > unlockedModuleIdx || (nextModIdx === unlockedModuleIdx && nextExIdx > unlockedExerciseIdx)) {
-        setUnlockedModuleIdx(nextModIdx);
-        setUnlockedExerciseIdx(nextExIdx);
-      }
+  const reportCompletion = async () => {
+    try {
+      const resp = await api.post<Progress & { pointsAwarded: number }>(
+        '/api/progress/complete',
+        { moduleIdx: selectedModuleIdx, exerciseIdx: selectedExerciseIdx },
+      );
+      setUnlockedModuleIdx(resp.unlockedModuleIdx);
+      setUnlockedExerciseIdx(resp.unlockedExerciseIdx);
+      setTotalPoints(resp.totalPoints);
+    } catch (e) {
+      console.error('Failed to save progress', e);
     }
   };
 
   const runCode = async () => {
+    if (!currentExercise) return;
     if (!pyodideRef.current) {
       setOutput('Initializing Python environment… Please wait.');
       return;
@@ -88,29 +138,27 @@ const MyWork = () => {
     });
 
     try {
-      // Run the user's code first
       await pyodideRef.current.runPythonAsync(code);
 
       if (currentExercise.testCode) {
-        // Inject the captured stdout into Python scope, then run tests
         pyodideRef.current.globals.set('__captured_output__', captured.trim());
         await pyodideRef.current.runPythonAsync(currentExercise.testCode);
         setValidationMsg('✅ Correct!');
-        unlockNext();
+        await reportCompletion();
       } else {
-        // No testCode: just mark as passed if something was printed
         if (captured.trim().length > 0) {
           setValidationMsg('✅ Correct!');
-          unlockNext();
+          await reportCompletion();
         } else {
           setValidationMsg('❌ Nothing was printed. Did you use print()?');
         }
       }
-    } catch (e: any) {
+    } catch (err) {
+      const e = err instanceof Error ? err : new Error(String(err));
       captured += '\n' + e.toString();
       setOutput(captured);
 
-      if (e.name === "PythonError" && e.message.includes("AssertionError")) {
+      if (e.name === 'PythonError' && e.message.includes('AssertionError')) {
         const lines = e.message.split('\n');
         const assertLine = lines.find((l: string) => l.includes('AssertionError:'));
         setValidationMsg(`❌ Incorrect. ${assertLine ? assertLine.replace('AssertionError:', '').trim() : 'Test failed.'}`);
@@ -123,10 +171,11 @@ const MyWork = () => {
   };
 
   const moveToNext = () => {
-    const module = exercisesData[selectedModuleIdx];
+    if (!modules) return;
+    const module = modules[selectedModuleIdx];
     if (selectedExerciseIdx + 1 < module.exercises.length) {
       setSelectedExerciseIdx(selectedExerciseIdx + 1);
-    } else if (selectedModuleIdx + 1 < exercisesData.length) {
+    } else if (selectedModuleIdx + 1 < modules.length) {
       setSelectedModuleIdx(selectedModuleIdx + 1);
       setSelectedExerciseIdx(0);
     }
@@ -142,11 +191,32 @@ const MyWork = () => {
 
   const isSuccess = validationMsg.includes('✅');
 
+  if (loadError) {
+    return (
+      <div className="mywork-container">
+        <div className="glass-panel" style={{ padding: '2rem', margin: '2rem auto' }}>
+          <p>{loadError}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!modules || !currentExercise) {
+    return (
+      <div className="mywork-container">
+        <div className="glass-panel" style={{ padding: '2rem', margin: '2rem auto' }}>
+          <p>Loading your exercises…</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mywork-container">
       {/* Sidebar */}
       <aside className="sidebar glass-panel">
-        {exercisesData.map((mod, mIdx) => (
+        <div style={{ padding: '0.5rem 0', fontWeight: 600 }}>⭐ {totalPoints} pts</div>
+        {modules.map((mod, mIdx) => (
           <div key={mIdx} className="module">
             <h4>{mod.moduleTitle}</h4>
             <ul>
@@ -225,7 +295,7 @@ const MyWork = () => {
               extensions={[python()]}
               onChange={(v) => {
                 setCode(v);
-                setValidationMsg(''); // Clear success so user can run again if they edit
+                setValidationMsg('');
               }}
             />
           </div>

@@ -1,13 +1,6 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { api, ApiError } from '../api/client';
 import './Coaching.css';
-
-const AVAILABLE_TIMES = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'];
-
-const getDaysInMonth = (year: number, month: number) =>
-  new Date(year, month + 1, 0).getDate();
-
-const getFirstDayOfMonth = (year: number, month: number) =>
-  new Date(year, month, 1).getDay();
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -16,19 +9,108 @@ const MONTH_NAMES = [
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
+const getDaysInMonth = (year: number, month: number) =>
+  new Date(year, month + 1, 0).getDate();
+
+const getFirstDayOfMonth = (year: number, month: number) =>
+  new Date(year, month, 1).getDay();
+
+interface Session {
+  id: number;
+  date: string;
+  time: string;
+  timezone: string;
+  durationMinutes: number;
+  isFree: boolean;
+  status: string;
+  zoomJoinUrl: string;
+}
+
+interface SessionsResponse {
+  sessions: Session[];
+  hasUsedFreeSession: boolean;
+}
+
+interface Availability {
+  timezone: string;
+  availableTimes: string[];
+  takenSlots: string[];
+}
+
+interface BookResponse {
+  status: 'booked' | 'payment_required';
+  session: Session | null;
+  checkoutUrl: string | null;
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
 const Coaching = () => {
   const today = new Date();
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
   const [selectedDate, setSelectedDate] = useState<number | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
-  const [booked, setBooked] = useState(false);
-  const [hasUsedFreeSession, setHasUsedFreeSession] = useState(() =>
-    localStorage.getItem('freeSessionUsed') === 'true'
-  );
 
-  const daysInMonth = getDaysInMonth(currentYear, currentMonth);
-  const firstDay = getFirstDayOfMonth(currentYear, currentMonth);
+  const [availability, setAvailability] = useState<Availability | null>(null);
+  const [sessionsData, setSessionsData] = useState<SessionsResponse | null>(null);
+  const [bookedSession, setBookedSession] = useState<Session | null>(null);
+  const [error, setError] = useState('');
+  const [booking, setBooking] = useState(false);
+  const [paymentNotice, setPaymentNotice] = useState('');
+
+  const hasUsedFreeSession = sessionsData?.hasUsedFreeSession ?? false;
+
+  const loadSessions = useCallback(async () => {
+    try {
+      const data = await api.get<SessionsResponse>('/api/coaching/sessions');
+      setSessionsData(data);
+    } catch {
+      /* non-blocking */
+    }
+  }, []);
+
+  const loadAvailability = useCallback(async (year: number, month: number) => {
+    try {
+      const data = await api.get<Availability>(
+        `/api/coaching/availability?year=${year}&month=${month + 1}`,
+      );
+      setAvailability(data);
+    } catch {
+      /* non-blocking */
+    }
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async data fetch on mount
+    loadSessions();
+  }, [loadSessions]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async data fetch on month change
+    loadAvailability(currentYear, currentMonth);
+  }, [currentYear, currentMonth, loadAvailability]);
+
+  // After returning from Stripe Checkout (?payment=success / cancelled)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const payment = params.get('payment');
+    if (payment === 'success') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot notice from URL param
+      setPaymentNotice('✅ Payment received! Your session is confirmed — check your email.');
+      loadSessions();
+    } else if (payment === 'cancelled') {
+      setPaymentNotice('Payment cancelled — your slot was not booked.');
+    }
+    if (payment) {
+      window.history.replaceState({}, '', '/coaching');
+    }
+  }, [loadSessions]);
+
+  const availableTimes = availability?.availableTimes ?? [];
+  const takenSlots = new Set(availability?.takenSlots ?? []);
+
+  const dateStr = (day: number) => `${currentYear}-${pad(currentMonth + 1)}-${pad(day)}`;
 
   const isPast = (day: number) => {
     const date = new Date(currentYear, currentMonth, day);
@@ -39,6 +121,8 @@ const Coaching = () => {
     const dow = new Date(currentYear, currentMonth, day).getDay();
     return dow === 0 || dow === 6;
   };
+
+  const isSlotTaken = (day: number, time: string) => takenSlots.has(`${dateStr(day)} ${time}`);
 
   const prevMonth = () => {
     if (currentMonth === 0) { setCurrentMonth(11); setCurrentYear(y => y - 1); }
@@ -54,48 +138,81 @@ const Coaching = () => {
     setSelectedTime(null);
   };
 
-  const handleBook = () => {
+  const handleBook = async () => {
     if (!selectedDate || !selectedTime) return;
-    localStorage.setItem('freeSessionUsed', 'true');
-    setHasUsedFreeSession(true);
-    setBooked(true);
+    setError('');
+    setBooking(true);
+    try {
+      const resp = await api.post<BookResponse>('/api/coaching/book', {
+        date: dateStr(selectedDate),
+        time: selectedTime,
+      });
+      if (resp.status === 'payment_required' && resp.checkoutUrl) {
+        window.location.href = resp.checkoutUrl; // off to Stripe Checkout
+        return;
+      }
+      if (resp.session) {
+        setBookedSession(resp.session);
+        await loadSessions();
+        await loadAvailability(currentYear, currentMonth);
+      }
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Booking failed. Please try again.');
+      await loadAvailability(currentYear, currentMonth);
+    } finally {
+      setBooking(false);
+    }
   };
 
   const formattedDate = selectedDate
     ? `${MONTH_NAMES[currentMonth]} ${selectedDate}, ${currentYear}`
     : '';
 
-  const emptyCells = Array.from({ length: firstDay });
-  const dayCells = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+  const emptyCells = Array.from({ length: getFirstDayOfMonth(currentYear, currentMonth) });
+  const dayCells = Array.from({ length: getDaysInMonth(currentYear, currentMonth) }, (_, i) => i + 1);
+
+  // eslint-disable-next-line react-hooks/purity -- comparing against the current time is intentional
+  const nowCutoff = new Date(Date.now() - 24 * 3600 * 1000);
+  const upcoming = (sessionsData?.sessions ?? []).filter(
+    s => s.status === 'booked' && new Date(`${s.date}T${s.time}:00`) > nowCutoff,
+  );
 
   return (
     <div className="coaching-page">
-      {/* Hero */}
-      <div className="coaching-hero glass-panel">
-        <div className="coaching-hero-badge">
-          {hasUsedFreeSession ? '💎 Premium Session' : '🎁 Free for You'}
+      {paymentNotice && (
+        <div className="glass-panel" style={{ padding: '1rem', marginBottom: '1rem' }}>
+          <p>{paymentNotice}</p>
         </div>
-        <h1>
-          {hasUsedFreeSession
-            ? 'Book Your Next Coaching Session'
-            : 'Book Your Free Coaching Session!'}
-        </h1>
-        <p className="coaching-subtitle">
-          {hasUsedFreeSession
-            ? 'Continue your Python journey with a 1:1 session — just €39.99.'
-            : 'As a reader of the book, you get one complimentary 1:1 session with your coach.'}
-        </p>
-        {hasUsedFreeSession && (
-          <div className="coaching-price-tag">€39.99 / session</div>
-        )}
-        <div className="coaching-meta">
-          <span>⏱ 20 minutes</span>
-          <span>🖥 Zoom call</span>
-          <span>🌍 Any timezone</span>
-        </div>
-      </div>
+      )}
 
-      {booked ? (
+      {/* Hero */}
+      {!bookedSession && (
+        <div className="coaching-hero glass-panel">
+          <div className="coaching-hero-badge">
+            {hasUsedFreeSession ? '💎 Premium Session' : '🎁 Free for You'}
+          </div>
+          <h1>
+            {hasUsedFreeSession
+              ? 'Book Your Next Coaching Session'
+              : 'Book Your Free Coaching Session!'}
+          </h1>
+          <p className="coaching-subtitle">
+            {hasUsedFreeSession
+              ? 'Continue your Python journey with a 1:1 session — just €39.99.'
+              : 'As a reader of the book, you get one complimentary 1:1 session with your coach.'}
+          </p>
+          {hasUsedFreeSession && (
+            <div className="coaching-price-tag">€39.99 / session</div>
+          )}
+          <div className="coaching-meta">
+            <span>⏱ 40 minutes</span>
+            <span>🖥 Zoom call</span>
+            <span>🌍 Times shown in {availability?.timezone ?? 'Europe/Rome'}</span>
+          </div>
+        </div>
+      )}
+
+      {bookedSession ? (
         /* Confirmation */
         <div className="coaching-confirmation glass-panel">
           <div className="confirmation-icon">🎉</div>
@@ -104,112 +221,148 @@ const Coaching = () => {
           <div className="confirmation-details">
             <div className="confirmation-row">
               <span className="conf-label">📅 Date</span>
-              <span className="conf-value">{formattedDate}</span>
+              <span className="conf-value">{bookedSession.date}</span>
             </div>
             <div className="confirmation-row">
               <span className="conf-label">🕐 Time</span>
-              <span className="conf-value">{selectedTime}</span>
+              <span className="conf-value">{bookedSession.time} ({bookedSession.timezone})</span>
             </div>
             <div className="confirmation-row">
               <span className="conf-label">🖥 Platform</span>
               <span className="conf-value">Zoom</span>
             </div>
+            {bookedSession.zoomJoinUrl && (
+              <div className="confirmation-row">
+                <span className="conf-label">🔗 Link</span>
+                <span className="conf-value">
+                  <a href={bookedSession.zoomJoinUrl} target="_blank" rel="noreferrer">Join Zoom</a>
+                </span>
+              </div>
+            )}
           </div>
           <div className="zoom-notice">
             <span>🔗</span>
-            <p>Your Zoom link will be sent to your email <strong>1 hour before the session</strong>. Check your inbox (and spam folder)!</p>
+            <p>
+              {bookedSession.zoomJoinUrl
+                ? <>Your Zoom link is in your confirmation email, and we'll remind you <strong>1 hour before</strong> the session.</>
+                : <>Your Zoom link will be sent to your email <strong>1 hour before</strong> the session. Check your inbox (and spam folder)!</>}
+            </p>
           </div>
-          <button className="btn-secondary" onClick={() => { setBooked(false); setSelectedDate(null); setSelectedTime(null); }}>
+          <button className="btn-secondary" onClick={() => { setBookedSession(null); setSelectedDate(null); setSelectedTime(null); }}>
             Book Another Session
           </button>
         </div>
       ) : (
-        <div className="coaching-scheduler">
-          {/* Calendar */}
-          <div className="calendar-panel glass-panel">
-            <div className="calendar-header">
-              <button className="cal-nav-btn" onClick={prevMonth}>‹</button>
-              <h3>{MONTH_NAMES[currentMonth]} {currentYear}</h3>
-              <button className="cal-nav-btn" onClick={nextMonth}>›</button>
-            </div>
-
-            <div className="calendar-grid">
-              {DAY_NAMES.map(d => (
-                <div key={d} className="cal-day-name">{d}</div>
+        <>
+          {upcoming.length > 0 && (
+            <div className="glass-panel" style={{ padding: '1rem', marginBottom: '1rem' }}>
+              <h3>Your upcoming sessions</h3>
+              {upcoming.map(s => (
+                <p key={s.id} style={{ margin: '0.4rem 0' }}>
+                  📅 {s.date} at {s.time} ({s.timezone})
+                  {s.zoomJoinUrl && <> — <a href={s.zoomJoinUrl} target="_blank" rel="noreferrer">Zoom link</a></>}
+                </p>
               ))}
-              {emptyCells.map((_, i) => <div key={`e-${i}`} />)}
-              {dayCells.map(day => {
-                const past = isPast(day);
-                const weekend = isWeekend(day);
-                const disabled = past || weekend;
-                const selected = selectedDate === day;
-                return (
-                  <button
-                    key={day}
-                    className={`cal-day ${disabled ? 'disabled' : 'available'} ${selected ? 'selected' : ''}`}
-                    onClick={() => { if (!disabled) { setSelectedDate(day); setSelectedTime(null); } }}
-                    disabled={disabled}
-                  >
-                    {day}
-                  </button>
-                );
-              })}
             </div>
-            <p className="calendar-hint">Weekends and past dates are not available.</p>
-          </div>
+          )}
 
-          {/* Time Slots */}
-          <div className="timeslots-panel glass-panel">
-            <h3>
-              {selectedDate
-                ? `Available times — ${MONTH_NAMES[currentMonth]} ${selectedDate}`
-                : 'Select a date to see available times'}
-            </h3>
-
-            {selectedDate ? (
-              <>
-                <div className="timeslots-grid">
-                  {AVAILABLE_TIMES.map(time => (
-                    <button
-                      key={time}
-                      className={`timeslot-btn ${selectedTime === time ? 'selected' : ''}`}
-                      onClick={() => setSelectedTime(time)}
-                    >
-                      {time}
-                    </button>
-                  ))}
-                </div>
-
-                {selectedTime && (
-                  <div className="booking-summary">
-                    <div className="summary-row">
-                      <span>📅</span><span>{formattedDate}</span>
-                    </div>
-                    <div className="summary-row">
-                      <span>🕐</span><span>{selectedTime}</span>
-                    </div>
-                    <div className="summary-row">
-                      <span>💰</span>
-                      <span>
-                        {hasUsedFreeSession
-                          ? '€39.99'
-                          : <strong style={{ color: '#2ecc71' }}>Free (your reader bonus)</strong>}
-                      </span>
-                    </div>
-                    <button className="btn-primary book-btn" onClick={handleBook}>
-                      {hasUsedFreeSession ? 'Pay & Confirm — €39.99' : 'Confirm Free Session'}
-                    </button>
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="no-date-placeholder">
-                <span>📆</span>
-                <p>Pick a day from the calendar on the left to see available time slots.</p>
+          <div className="coaching-scheduler">
+            {/* Calendar */}
+            <div className="calendar-panel glass-panel">
+              <div className="calendar-header">
+                <button className="cal-nav-btn" onClick={prevMonth}>‹</button>
+                <h3>{MONTH_NAMES[currentMonth]} {currentYear}</h3>
+                <button className="cal-nav-btn" onClick={nextMonth}>›</button>
               </div>
-            )}
+
+              <div className="calendar-grid">
+                {DAY_NAMES.map(d => (
+                  <div key={d} className="cal-day-name">{d}</div>
+                ))}
+                {emptyCells.map((_, i) => <div key={`e-${i}`} />)}
+                {dayCells.map(day => {
+                  const past = isPast(day);
+                  const weekend = isWeekend(day);
+                  const disabled = past || weekend;
+                  const selected = selectedDate === day;
+                  return (
+                    <button
+                      key={day}
+                      className={`cal-day ${disabled ? 'disabled' : 'available'} ${selected ? 'selected' : ''}`}
+                      onClick={() => { if (!disabled) { setSelectedDate(day); setSelectedTime(null); } }}
+                      disabled={disabled}
+                    >
+                      {day}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="calendar-hint">Weekends and past dates are not available.</p>
+            </div>
+
+            {/* Time Slots */}
+            <div className="timeslots-panel glass-panel">
+              <h3>
+                {selectedDate
+                  ? `Available times — ${MONTH_NAMES[currentMonth]} ${selectedDate}`
+                  : 'Select a date to see available times'}
+              </h3>
+
+              {selectedDate ? (
+                <>
+                  <div className="timeslots-grid">
+                    {availableTimes.map(time => {
+                      const taken = isSlotTaken(selectedDate, time);
+                      return (
+                        <button
+                          key={time}
+                          className={`timeslot-btn ${selectedTime === time ? 'selected' : ''}`}
+                          onClick={() => { if (!taken) setSelectedTime(time); }}
+                          disabled={taken}
+                          style={taken ? { opacity: 0.4, textDecoration: 'line-through', cursor: 'not-allowed' } : undefined}
+                        >
+                          {time}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {selectedTime && (
+                    <div className="booking-summary">
+                      {error && (
+                        <div style={{ color: '#ff4d4d', marginBottom: '0.5rem', fontSize: '0.9rem' }}>{error}</div>
+                      )}
+                      <div className="summary-row">
+                        <span>📅</span><span>{formattedDate}</span>
+                      </div>
+                      <div className="summary-row">
+                        <span>🕐</span><span>{selectedTime}</span>
+                      </div>
+                      <div className="summary-row">
+                        <span>💰</span>
+                        <span>
+                          {hasUsedFreeSession
+                            ? '€39.99'
+                            : <strong style={{ color: '#2ecc71' }}>Free (your reader bonus)</strong>}
+                        </span>
+                      </div>
+                      <button className="btn-primary book-btn" onClick={handleBook} disabled={booking}>
+                        {booking
+                          ? 'Booking…'
+                          : hasUsedFreeSession ? 'Pay & Confirm — €39.99' : 'Confirm Free Session'}
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="no-date-placeholder">
+                  <span>📆</span>
+                  <p>Pick a day from the calendar on the left to see available time slots.</p>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );
