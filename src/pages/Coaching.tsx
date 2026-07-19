@@ -45,6 +45,46 @@ interface BookResponse {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+// ---- Timezone helpers ----------------------------------------------------
+
+const detectTimezone = (): string => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  } catch {
+    return '';
+  }
+};
+
+/** Offset (ms) of a timezone at a given instant. */
+const tzOffsetMs = (tz: string, date: Date): number => {
+  const utc = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }));
+  const loc = new Date(date.toLocaleString('en-US', { timeZone: tz }));
+  return loc.getTime() - utc.getTime();
+};
+
+/** Convert a coach-timezone slot ("2026-07-15", "14:00") to the real UTC instant. */
+const slotToInstant = (dateStr: string, time: string, coachTz: string): Date => {
+  const guess = new Date(`${dateStr}T${time}:00Z`);
+  return new Date(guess.getTime() - tzOffsetMs(coachTz, guess));
+};
+
+const timeInTz = (instant: Date, tz: string): string =>
+  new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(instant);
+
+const dayKeyInTz = (instant: Date, tz: string): string =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(instant); // YYYY-MM-DD
+
+/** "15:00" in the user's tz, with a day-shift marker when it crosses midnight. */
+const slotInUserTz = (dateStr: string, time: string, coachTz: string, userTz: string): string => {
+  const instant = slotToInstant(dateStr, time, coachTz);
+  let label = timeInTz(instant, userTz);
+  const coachDay = dayKeyInTz(instant, coachTz);
+  const userDay = dayKeyInTz(instant, userTz);
+  if (userDay > coachDay) label += ' (+1 day)';
+  else if (userDay < coachDay) label += ' (−1 day)';
+  return label;
+};
+
 const Coaching = () => {
   const today = new Date();
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
@@ -58,8 +98,12 @@ const Coaching = () => {
   const [error, setError] = useState('');
   const [booking, setBooking] = useState(false);
   const [paymentNotice, setPaymentNotice] = useState('');
+  const [userTz] = useState(detectTimezone);
 
   const hasUsedFreeSession = sessionsData?.hasUsedFreeSession ?? false;
+  const coachTz = availability?.timezone ?? 'Europe/Rome';
+  const showUserTz = userTz !== '' && userTz !== coachTz;
+  const userSlot = (dStr: string, time: string) => slotInUserTz(dStr, time, coachTz, userTz);
 
   const loadSessions = useCallback(async () => {
     try {
@@ -146,6 +190,7 @@ const Coaching = () => {
       const resp = await api.post<BookResponse>('/api/coaching/book', {
         date: dateStr(selectedDate),
         time: selectedTime,
+        timezone: userTz,
       });
       if (resp.status === 'payment_required' && resp.checkoutUrl) {
         window.location.href = resp.checkoutUrl; // off to Stripe Checkout
@@ -207,7 +252,10 @@ const Coaching = () => {
           <div className="coaching-meta">
             <span>⏱ 40 minutes</span>
             <span>🖥 Zoom call</span>
-            <span>🌍 Times shown in {availability?.timezone ?? 'Europe/Rome'}</span>
+            <span>
+              🌍 Times shown in {coachTz}
+              {showUserTz && <> · converted to <strong>{userTz}</strong> for you</>}
+            </span>
           </div>
         </div>
       )}
@@ -227,6 +275,14 @@ const Coaching = () => {
               <span className="conf-label">🕐 Time</span>
               <span className="conf-value">{bookedSession.time} ({bookedSession.timezone})</span>
             </div>
+            {showUserTz && (
+              <div className="confirmation-row">
+                <span className="conf-label">🌍 Your time</span>
+                <span className="conf-value">
+                  {slotInUserTz(bookedSession.date, bookedSession.time, bookedSession.timezone, userTz)} ({userTz})
+                </span>
+              </div>
+            )}
             <div className="confirmation-row">
               <span className="conf-label">🖥 Platform</span>
               <span className="conf-value">Zoom</span>
@@ -260,6 +316,7 @@ const Coaching = () => {
               {upcoming.map(s => (
                 <p key={s.id} style={{ margin: '0.4rem 0' }}>
                   📅 {s.date} at {s.time} ({s.timezone})
+                  {showUserTz && <> · {slotInUserTz(s.date, s.time, s.timezone, userTz)} your time</>}
                   {s.zoomJoinUrl && <> — <a href={s.zoomJoinUrl} target="_blank" rel="noreferrer">Zoom link</a></>}
                 </p>
               ))}
@@ -322,6 +379,11 @@ const Coaching = () => {
                           style={taken ? { opacity: 0.4, textDecoration: 'line-through', cursor: 'not-allowed' } : undefined}
                         >
                           {time}
+                          {showUserTz && !taken && (
+                            <span style={{ display: 'block', fontSize: '0.72em', opacity: 0.75, marginTop: '2px' }}>
+                              {userSlot(dateStr(selectedDate), time)} you
+                            </span>
+                          )}
                         </button>
                       );
                     })}
@@ -336,8 +398,14 @@ const Coaching = () => {
                         <span>📅</span><span>{formattedDate}</span>
                       </div>
                       <div className="summary-row">
-                        <span>🕐</span><span>{selectedTime}</span>
+                        <span>🕐</span><span>{selectedTime} ({coachTz})</span>
                       </div>
+                      {showUserTz && (
+                        <div className="summary-row">
+                          <span>🌍</span>
+                          <span><strong>{userSlot(dateStr(selectedDate), selectedTime)}</strong> your time ({userTz})</span>
+                        </div>
+                      )}
                       <div className="summary-row">
                         <span>💰</span>
                         <span>
