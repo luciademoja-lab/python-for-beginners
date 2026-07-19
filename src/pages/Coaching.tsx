@@ -253,8 +253,9 @@ const Coaching = () => {
             <span>⏱ 40 minutes</span>
             <span>🖥 Zoom call</span>
             <span>
-              🌍 Times shown in {coachTz}
-              {showUserTz && <> · converted to <strong>{userTz}</strong> for you</>}
+              🌍 {showUserTz
+                ? <>Times shown in <strong>your timezone</strong> ({userTz})</>
+                : <>Times shown in {coachTz}</>}
             </span>
           </div>
         </div>
@@ -378,10 +379,10 @@ const Coaching = () => {
                           disabled={taken}
                           style={taken ? { opacity: 0.4, textDecoration: 'line-through', cursor: 'not-allowed' } : undefined}
                         >
-                          {time}
+                          {showUserTz ? userSlot(dateStr(selectedDate), time) : time}
                           {showUserTz && !taken && (
-                            <span style={{ display: 'block', fontSize: '0.72em', opacity: 0.75, marginTop: '2px' }}>
-                              {userSlot(dateStr(selectedDate), time)} you
+                            <span style={{ display: 'block', fontSize: '0.68em', opacity: 0.65, marginTop: '2px' }}>
+                              {time} {coachTz.split('/')[1] ?? coachTz}
                             </span>
                           )}
                         </button>
@@ -398,12 +399,17 @@ const Coaching = () => {
                         <span>📅</span><span>{formattedDate}</span>
                       </div>
                       <div className="summary-row">
-                        <span>🕐</span><span>{selectedTime} ({coachTz})</span>
+                        <span>🕐</span>
+                        <span>
+                          {showUserTz
+                            ? <><strong>{userSlot(dateStr(selectedDate), selectedTime)}</strong> your time ({userTz})</>
+                            : <>{selectedTime} ({coachTz})</>}
+                        </span>
                       </div>
                       {showUserTz && (
                         <div className="summary-row">
                           <span>🌍</span>
-                          <span><strong>{userSlot(dateStr(selectedDate), selectedTime)}</strong> your time ({userTz})</span>
+                          <span>{selectedTime} ({coachTz})</span>
                         </div>
                       )}
                       <div className="summary-row">
