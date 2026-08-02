@@ -14,6 +14,18 @@ interface AuthResponse {
   user: User;
 }
 
+/** Fields collected by the sign-up form. */
+export interface RegisterInput {
+  name: string;
+  email: string;
+  password: string;
+  bookId: string;
+  /** ISO 3166-1 alpha-2 country code. */
+  country: string;
+  /** One of the values in AGE_RANGES (src/data/profile.ts). */
+  ageRange: string;
+}
+
 interface AuthContextType {
   isAuthenticated: boolean;
   isAdmin: boolean;
@@ -21,7 +33,7 @@ interface AuthContextType {
   user: User | null;
   userEmail: string | null;
   login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string, bookId: string) => Promise<void>;
+  register: (input: RegisterInput) => Promise<void>;
   logout: () => void;
 }
 
@@ -56,13 +68,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(resp.user);
   };
 
-  const register = async (name: string, email: string, password: string, bookId: string) => {
-    const resp = await api.post<AuthResponse>('/api/auth/register', {
-      name,
-      email,
-      password,
-      bookId,
-    });
+  const register = async (input: RegisterInput) => {
+    const resp = await api.post<AuthResponse>('/api/auth/register', input);
     setToken(resp.token);
     setUser(resp.user);
   };

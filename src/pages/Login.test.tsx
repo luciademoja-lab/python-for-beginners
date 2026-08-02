@@ -45,4 +45,35 @@ describe('Login Page', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Login' }));
     expect(await screen.findByText('Invalid email or password.')).toBeInTheDocument();
   });
+
+  it('sends a reset link from the forgot-password panel', async () => {
+    const fetchMock = mockFetch({
+      '/api/auth/forgot-password': {
+        message: 'If that email is registered, a reset link has been sent.',
+      },
+    });
+    renderWithProviders(<Login />);
+
+    // The email already typed into the login form is carried over.
+    await userEvent.type(screen.getByLabelText('Email'), 'lumira@example.com');
+    await userEvent.click(screen.getByRole('button', { name: 'Forgot your password?' }));
+
+    const panelEmail = screen.getByLabelText('Email', { selector: '#forgot-email' });
+    expect(panelEmail).toHaveValue('lumira@example.com');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send reset link' }));
+    expect(await screen.findByText(/reset link has been sent/)).toBeInTheDocument();
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toContain('/api/auth/forgot-password');
+    expect(JSON.parse(String(init?.body)).email).toBe('lumira@example.com');
+  });
+
+  it('reveals the password when the toggle is pressed', async () => {
+    renderWithProviders(<Login />);
+    const input = screen.getByLabelText('Password');
+    expect(input).toHaveAttribute('type', 'password');
+    await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(input).toHaveAttribute('type', 'text');
+  });
 });

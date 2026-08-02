@@ -39,6 +39,109 @@
   font-weight: 600;
 }
 
+/* Was an inline style on the error <div>; moved here so both auth pages and
+   the password-reset flow share one look. */
+.auth-error {
+  color: #ff4d4d;
+  background-color: rgba(255, 77, 77, 0.1);
+  border: 1px solid rgba(255, 77, 77, 0.3);
+  padding: 0.6rem 0.75rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.auth-success {
+  color: #2ecc71;
+  background-color: rgba(46, 204, 113, 0.12);
+  border: 1px solid rgba(46, 204, 113, 0.35);
+  padding: 0.6rem 0.75rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+/* index.css styles `input` globally but not `select`; match them. */
+.auth-form select {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+
+.auth-form select:focus {
+  outline: none;
+  border-color: var(--primary-hover);
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* The dropdown list itself is drawn by the OS: on a dark page the options
+   would otherwise be white-on-white in several browsers. */
+.auth-form select option {
+  background-color: var(--surface-color);
+  color: var(--text-primary);
+}
+
+/* Forgot-password panel inside the login card. */
+.forgot-link {
+  display: block;
+  width: 100%;
+  margin: -0.25rem 0 1rem;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: var(--primary-hover);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: right;
+  cursor: pointer;
+}
+
+.forgot-link:hover {
+  background: none;
+  box-shadow: none;
+  transform: none;
+  text-decoration: underline;
+}
+
+.forgot-panel {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  text-align: left;
+}
+
+.forgot-panel h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  color: var(--primary-hover);
+}
+
+.forgot-panel p {
+  margin: 0 0 0.85rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.forgot-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.forgot-actions button {
+  flex: 1;
+}
+
 /* ---------------- Responsive ----------------
    Shared by Login and Register (both use .auth-container / .auth-card). */
 
@@ -60,5 +163,15 @@
 
   .full-width {
     min-height: 46px;
+  }
+
+  /* 16px keeps iOS Safari from zooming when the field takes focus. */
+  .auth-form select {
+    font-size: 16px;
+    min-height: 46px;
+  }
+
+  .forgot-actions {
+    flex-direction: column;
   }
 }

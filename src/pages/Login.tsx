@@ -1,7 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useState } from 'react';
-import { ApiError } from '../api/client';
+import { ApiError, api } from '../api/client';
+import { PasswordField } from '../components/PasswordField';
 import './Login.css';
 
 const Login = () => {
@@ -11,6 +12,13 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  // Forgot-password panel
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotMessage, setForgotMessage] = useState('');
+  const [forgotError, setForgotError] = useState('');
+  const [forgotSending, setForgotSending] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,6 +34,38 @@ const Login = () => {
     }
   };
 
+  const openForgot = () => {
+    setForgotOpen(true);
+    setForgotMessage('');
+    setForgotError('');
+    // Save them retyping what they already entered above.
+    setForgotEmail(email);
+  };
+
+  const handleForgot = async () => {
+    setForgotError('');
+    setForgotMessage('');
+    if (!forgotEmail.trim()) {
+      setForgotError('Please enter your email address.');
+      return;
+    }
+    setForgotSending(true);
+    try {
+      // The API always answers 200, on purpose: it must not reveal which
+      // addresses are registered.
+      const resp = await api.post<{ message: string }>('/api/auth/forgot-password', {
+        email: forgotEmail.trim(),
+      });
+      setForgotMessage(resp.message);
+    } catch (err) {
+      setForgotError(
+        err instanceof ApiError ? err.message : 'Could not send the reset email. Please try again.',
+      );
+    } finally {
+      setForgotSending(false);
+    }
+  };
+
   return (
     <div className="auth-container">
       <div className="glass-panel auth-card">
@@ -33,11 +73,7 @@ const Login = () => {
         <p className="auth-subtitle">Login to continue your Python journey.</p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
-          {error && (
-            <div style={{ color: '#ff4d4d', marginBottom: '1rem', fontSize: '0.9rem', backgroundColor: 'rgba(255, 77, 77, 0.1)', padding: '0.5rem', borderRadius: '4px' }}>
-              {error}
-            </div>
-          )}
+          {error && <div className="auth-error">{error}</div>}
           <div className="form-group">
             <label htmlFor="email">Email</label>
             <input
@@ -46,24 +82,66 @@ const Login = () => {
               placeholder="Enter your email"
               required
               value={email}
+              autoComplete="email"
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              placeholder="Enter your password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
+          <PasswordField
+            id="password"
+            label="Password"
+            value={password}
+            onChange={setPassword}
+            placeholder="Enter your password"
+            autoComplete="current-password"
+          />
+          <button type="button" className="forgot-link" onClick={openForgot}>
+            Forgot your password?
+          </button>
           <button type="submit" className="btn-primary full-width" disabled={submitting}>
             {submitting ? 'Logging in…' : 'Login'}
           </button>
         </form>
+
+        {forgotOpen && (
+          <div className="forgot-panel">
+            <h3>Reset your password</h3>
+            <p>Enter your email and we'll send you a link to choose a new password.</p>
+            {forgotError && <div className="auth-error">{forgotError}</div>}
+            {forgotMessage && <div className="auth-success">{forgotMessage}</div>}
+            {!forgotMessage && (
+              <>
+                <div className="form-group">
+                  <label htmlFor="forgot-email">Email</label>
+                  <input
+                    type="email"
+                    id="forgot-email"
+                    placeholder="Enter your email"
+                    value={forgotEmail}
+                    autoComplete="email"
+                    onChange={(e) => setForgotEmail(e.target.value)}
+                  />
+                </div>
+                <div className="forgot-actions">
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={handleForgot}
+                    disabled={forgotSending}
+                  >
+                    {forgotSending ? 'Sending…' : 'Send reset link'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => setForgotOpen(false)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
 
         <div className="auth-footer">
           <p>Don't have an account? <Link to="/register">Register here</Link></p>

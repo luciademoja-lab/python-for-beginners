@@ -14,9 +14,14 @@ export const renderWithProviders = (ui: ReactNode) =>
 
 type Routes = Record<string, unknown>;
 
-/** Stub global fetch: path prefix -> JSON payload. Unmatched paths get 404. */
+/**
+ * Stub global fetch: path prefix -> JSON payload. Unmatched paths get 404.
+ *
+ * Typed as `typeof fetch` so the recorded calls keep fetch's real signature and
+ * tests can assert on the request body via `fetchMock.mock.calls[0][1]?.body`.
+ */
 export const mockFetch = (routes: Routes) => {
-  const fn = vi.fn(async (input: RequestInfo | URL) => {
+  const fn = vi.fn<typeof fetch>(async (input) => {
     const url = String(input);
     for (const [path, payload] of Object.entries(routes)) {
       if (url.includes(path)) {
