@@ -73,10 +73,106 @@
   color: #c77dff;
 }
 
-@media (max-width: 768px) {
+/* ---------------- Responsive ----------------
+   The desktop layout is a two-column grid locked to the viewport height.
+   Neither of those survives a phone, so below 900px the page becomes a
+   normal scrolling document and the exercise list gets its own scroll box. */
+
+/* Tablet: keep two columns but give the editor more room. */
+@media (max-width: 900px) {
+  .mywork-container {
+    grid-template-columns: minmax(190px, 1fr) 2.4fr;
+    gap: 1rem;
+    height: auto;
+    min-height: calc(100vh - 120px);
+  }
+
+  .sidebar {
+    max-height: calc(100vh - 140px);
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+/* Phone */
+@media (max-width: 600px) {
   .mywork-container {
     grid-template-columns: 1fr;
     height: auto;
+    min-height: 0;
+    gap: 1rem;
+  }
+
+  /* 15 modules and ~97 exercises would bury the editor a full screen down,
+     so the list is capped and scrolls inside itself. */
+  .sidebar {
+    max-height: 32vh;
+    position: static;
+    padding: 1rem;
+  }
+
+  .sidebar .module h4 {
+    font-size: 0.95rem;
+  }
+
+  .sidebar ul {
+    padding-left: 0.5rem;
+  }
+
+  .sidebar li {
+    padding: 0.5rem 0.25rem;
+    min-height: 40px;
+    font-size: 0.9rem;
+  }
+
+  /* The Run / Next button must stay reachable while the editor scrolls. */
+  .editor-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 0.5rem 0;
+    margin: -0.5rem 0 0.75rem;
+  }
+
+  .editor-header h3 {
+    font-size: 1.05rem;
+  }
+
+  .run-btn {
+    min-height: 44px;
+    padding: 0.6em 1.4em;
+  }
+
+  /* CodeMirror gets its height from a prop (height="400px"), which is far
+     too tall next to an on-screen keyboard. Override it here, and keep the
+     text at 16px so iOS Safari does not zoom on focus. */
+  .editor-wrapper .cm-editor,
+  .editor-wrapper .cm-scroller {
+    height: 260px;
+    max-height: 45vh;
+  }
+
+  .editor-wrapper .cm-content,
+  .editor-wrapper .cm-gutters {
+    font-size: 16px;
+  }
+
+  .output-section {
+    margin-top: 1rem;
+    padding: 0.75rem;
+  }
+
+  .console-output {
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .problem-section h2 {
+    font-size: 1.2rem;
   }
 }
 
@@ -120,6 +216,13 @@
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(-5px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* 15 modules / ~97 exercises no longer fit the fixed-height container,
+   so the module list scrolls on its own. */
+.sidebar {
+  overflow-y: auto;
+  min-height: 0;
 }
 
 .sidebar li {

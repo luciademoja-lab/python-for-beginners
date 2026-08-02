@@ -12,3 +12,17 @@
   width: 100%;
   box-sizing: border-box;
 }
+
+/* Tablet */
+@media (max-width: 900px) {
+  .main-content {
+    padding: 1.5rem 1rem;
+  }
+}
+
+/* Phone */
+@media (max-width: 600px) {
+  .main-content {
+    padding: 1rem 0.75rem;
+  }
+}

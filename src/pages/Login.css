@@ -38,3 +38,27 @@
 .auth-footer a {
   font-weight: 600;
 }
+
+/* ---------------- Responsive ----------------
+   Shared by Login and Register (both use .auth-container / .auth-card). */
+
+@media (max-width: 600px) {
+  .auth-container {
+    min-height: auto;
+    padding: 1rem 0;
+    align-items: flex-start;
+  }
+
+  .auth-card {
+    max-width: 100%;
+  }
+
+  .auth-subtitle {
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+  }
+
+  .full-width {
+    min-height: 46px;
+  }
+}

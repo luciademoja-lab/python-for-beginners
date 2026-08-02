@@ -57,3 +57,28 @@
   color: var(--primary-hover);
   font-weight: 700;
 }
+
+/* ---------------- Responsive ----------------
+   .table-wrapper already scrolls horizontally, so the table can never break
+   the layout; on a phone we just make it fit without needing that scroll. */
+
+@media (max-width: 600px) {
+  .scores-container {
+    padding: 0.5rem 0;
+  }
+
+  .table-wrapper {
+    margin-top: 1.25rem;
+  }
+
+  .leaderboard-table th,
+  .leaderboard-table td {
+    padding: 0.6rem 0.4rem;
+    font-size: 0.9rem;
+  }
+
+  .leaderboard-table th {
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+  }
+}

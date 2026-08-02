@@ -38,7 +38,8 @@
 
 .features-section {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  /* min() keeps the 300px track from overflowing viewports narrower than 300px. */
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 2rem;
   width: 100%;
 }
@@ -54,4 +55,50 @@
 .feature-card h3 {
   color: var(--primary-hover);
   margin-bottom: 1rem;
+}
+
+/* ---------------- Responsive ---------------- */
+
+@media (max-width: 900px) {
+  .home-container {
+    gap: 2.5rem;
+    padding-top: 2rem;
+  }
+
+  .gradient-text {
+    font-size: 2.5rem;
+  }
+
+  .features-section {
+    gap: 1.25rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-container {
+    gap: 2rem;
+    padding-top: 1rem;
+  }
+
+  .gradient-text {
+    font-size: 1.9rem;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Side by side these two buttons are too cramped to hit reliably. */
+  .hero-cta {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .large-btn {
+    font-size: 1rem;
+    padding: 0.85rem 1.25rem;
+  }
 }

@@ -104,3 +104,72 @@ input:focus {
   font-weight: 500;
   color: var(--text-secondary);
 }
+
+/* ---------------------------------------------------------------
+   Responsive base. Breakpoints used across the app:
+     900px = tablet / small laptop
+     600px = phone
+   Everything below is additive: the desktop layout is untouched.
+   --------------------------------------------------------------- */
+
+/* Nothing should ever be able to push the page sideways.
+   `clip` rather than `hidden` on purpose: `hidden` would turn the body into a
+   scroll container and break the `position: sticky` used in MyWork. */
+html,
+body {
+  overflow-x: clip;
+}
+
+img,
+svg,
+video,
+pre,
+table {
+  max-width: 100%;
+}
+
+@media (max-width: 900px) {
+  .glass-panel {
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .glass-panel {
+    padding: 1.15rem;
+    border-radius: 12px;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+  }
+
+  /* Comfortable thumb targets, and inputs at >=16px so iOS Safari
+     does not zoom in when they receive focus. */
+  button,
+  .btn-primary,
+  .btn-secondary {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Hover lifts are meaningless on touch and leave buttons stuck in the
+   hovered state after a tap. */
+@media (hover: none) {
+  button:hover,
+  .btn-primary:hover,
+  .btn-secondary:hover {
+    transform: none;
+  }
+}

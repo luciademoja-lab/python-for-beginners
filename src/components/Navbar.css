@@ -74,3 +74,58 @@
   box-shadow: 0 6px 20px rgba(199, 125, 255, 0.6);
   color: white;
 }
+
+/* ---------------- Responsive ---------------- */
+
+/* Tablet: keep one row, just tighten it up. */
+@media (max-width: 900px) {
+  .navbar {
+    padding: 0.85rem 1.25rem;
+    margin: 0.75rem 1rem;
+  }
+
+  .navbar-links {
+    gap: 1.25rem;
+  }
+
+  .navbar-brand a {
+    font-size: 1.25rem;
+  }
+}
+
+/* Phone: the pill becomes a stacked card. The links wrap onto their own
+   centred row instead of squeezing the brand and the auth buttons out. */
+@media (max-width: 600px) {
+  .navbar {
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1rem;
+    margin: 0.5rem 0.75rem;
+    border-radius: 16px;
+  }
+
+  .navbar-brand a {
+    font-size: 1.15rem;
+  }
+
+  .navbar-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .navbar-links:empty {
+    display: none;
+  }
+
+  .navbar-auth {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .navbar-auth .btn-primary,
+  .navbar-auth .btn-secondary {
+    text-align: center;
+  }
+}
