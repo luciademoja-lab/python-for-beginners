@@ -214,3 +214,59 @@
     grid-template-columns: repeat(7, 1fr);
   }
 }
+
+/* --- Booking form (topic / personal project) --- */
+.booking-form {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  text-align: left;
+}
+
+.booking-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.booking-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.6rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  resize: vertical;
+}
+
+.booking-input:focus {
+  outline: none;
+  border-color: #4b8bbe;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.booking-hint {
+  margin: 0 0 0.4rem;
+  font-size: 0.78rem;
+  opacity: 0.65;
+}
+
+.booking-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.3rem 0;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.booking-checkbox input {
+  width: 16px;
+  height: 16px;
+  accent-color: #4b8bbe;
+  cursor: pointer;
+}

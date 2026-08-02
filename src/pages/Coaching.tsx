@@ -35,6 +35,8 @@ interface Availability {
   timezone: string;
   availableTimes: string[];
   takenSlots: string[];
+  blockedSlots: string[];
+  earliestDate: string;
 }
 
 interface BookResponse {
@@ -99,6 +101,9 @@ const Coaching = () => {
   const [booking, setBooking] = useState(false);
   const [paymentNotice, setPaymentNotice] = useState('');
   const [userTz] = useState(detectTimezone);
+  const [topic, setTopic] = useState('');
+  const [isProjectHelp, setIsProjectHelp] = useState(false);
+  const [repoUrl, setRepoUrl] = useState('');
 
   const hasUsedFreeSession = sessionsData?.hasUsedFreeSession ?? false;
   const coachTz = availability?.timezone ?? 'Europe/Rome';
@@ -153,13 +158,13 @@ const Coaching = () => {
 
   const availableTimes = availability?.availableTimes ?? [];
   const takenSlots = new Set(availability?.takenSlots ?? []);
+  const blockedSlots = new Set(availability?.blockedSlots ?? []);
+  const earliestDate = availability?.earliestDate ?? '';
 
   const dateStr = (day: number) => `${currentYear}-${pad(currentMonth + 1)}-${pad(day)}`;
 
-  const isPast = (day: number) => {
-    const date = new Date(currentYear, currentMonth, day);
-    return date < new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  };
+  /** Before the coach's preparation window (today + 7 days). */
+  const isTooSoon = (day: number) => (earliestDate ? dateStr(day) < earliestDate : false);
 
   const isWeekend = (day: number) => {
     const dow = new Date(currentYear, currentMonth, day).getDay();
@@ -167,6 +172,12 @@ const Coaching = () => {
   };
 
   const isSlotTaken = (day: number, time: string) => takenSlots.has(`${dateStr(day)} ${time}`);
+  const isSlotBlocked = (day: number, time: string) => blockedSlots.has(`${dateStr(day)} ${time}`);
+
+  /** A day with no bookable slot at all is not selectable. */
+  const isFullyUnavailable = (day: number) =>
+    availableTimes.length > 0 &&
+    availableTimes.every(t => isSlotTaken(day, t) || isSlotBlocked(day, t));
 
   const prevMonth = () => {
     if (currentMonth === 0) { setCurrentMonth(11); setCurrentYear(y => y - 1); }
@@ -184,6 +195,14 @@ const Coaching = () => {
 
   const handleBook = async () => {
     if (!selectedDate || !selectedTime) return;
+    if (topic.trim().length < 5) {
+      setError('Please tell your coach what you would like to discuss.');
+      return;
+    }
+    if (isProjectHelp && !repoUrl.trim()) {
+      setError('Please add the link to your repository.');
+      return;
+    }
     setError('');
     setBooking(true);
     try {
@@ -191,6 +210,9 @@ const Coaching = () => {
         date: dateStr(selectedDate),
         time: selectedTime,
         timezone: userTz,
+        topic: topic.trim(),
+        isProjectHelp,
+        repoUrl: repoUrl.trim(),
       });
       if (resp.status === 'payment_required' && resp.checkoutUrl) {
         window.location.href = resp.checkoutUrl; // off to Stripe Checkout
@@ -198,6 +220,9 @@ const Coaching = () => {
       }
       if (resp.session) {
         setBookedSession(resp.session);
+        setTopic('');
+        setIsProjectHelp(false);
+        setRepoUrl('');
         await loadSessions();
         await loadAvailability(currentYear, currentMonth);
       }
@@ -339,9 +364,9 @@ const Coaching = () => {
                 ))}
                 {emptyCells.map((_, i) => <div key={`e-${i}`} />)}
                 {dayCells.map(day => {
-                  const past = isPast(day);
+                  const tooSoon = isTooSoon(day);
                   const weekend = isWeekend(day);
-                  const disabled = past || weekend;
+                  const disabled = tooSoon || weekend || isFullyUnavailable(day);
                   const selected = selectedDate === day;
                   return (
                     <button
@@ -355,7 +380,11 @@ const Coaching = () => {
                   );
                 })}
               </div>
-              <p className="calendar-hint">Weekends and past dates are not available.</p>
+              <p className="calendar-hint">
+                Weekends are not available, and sessions must be booked at least a week
+                ahead so your coach can prepare
+                {earliestDate && <> — first available day: <strong>{earliestDate}</strong></>}.
+              </p>
             </div>
 
             {/* Time Slots */}
@@ -370,13 +399,15 @@ const Coaching = () => {
                 <>
                   <div className="timeslots-grid">
                     {availableTimes.map(time => {
-                      const taken = isSlotTaken(selectedDate, time);
+                      const blocked = isSlotBlocked(selectedDate, time);
+                      const taken = isSlotTaken(selectedDate, time) || blocked;
                       return (
                         <button
                           key={time}
                           className={`timeslot-btn ${selectedTime === time ? 'selected' : ''}`}
                           onClick={() => { if (!taken) setSelectedTime(time); }}
                           disabled={taken}
+                          title={blocked ? 'Your coach is not available at this time' : undefined}
                           style={taken ? { opacity: 0.4, textDecoration: 'line-through', cursor: 'not-allowed' } : undefined}
                         >
                           {showUserTz ? userSlot(dateStr(selectedDate), time) : time}
@@ -420,7 +451,59 @@ const Coaching = () => {
                             : <strong style={{ color: '#2ecc71' }}>Free (your reader bonus)</strong>}
                         </span>
                       </div>
-                      <button className="btn-primary book-btn" onClick={handleBook} disabled={booking}>
+
+                      <div className="booking-form">
+                        <label htmlFor="topic" className="booking-label">
+                          📝 Topic to discuss <span aria-hidden="true">*</span>
+                        </label>
+                        <textarea
+                          id="topic"
+                          className="booking-input"
+                          rows={3}
+                          placeholder="What would you like to cover? e.g. 'I get confused by for-loops and lists'"
+                          value={topic}
+                          onChange={(e) => setTopic(e.target.value)}
+                          required
+                        />
+                        <p className="booking-hint">
+                          Your coach reads this before the call, so she can prepare for you.
+                        </p>
+
+                        <label className="booking-checkbox">
+                          <input
+                            type="checkbox"
+                            checked={isProjectHelp}
+                            onChange={(e) => setIsProjectHelp(e.target.checked)}
+                          />
+                          <span>💻 Request for help regarding personal project</span>
+                        </label>
+
+                        {isProjectHelp && (
+                          <>
+                            <label htmlFor="repo" className="booking-label">
+                              🔗 Link to your repository <span aria-hidden="true">*</span>
+                            </label>
+                            <input
+                              id="repo"
+                              type="url"
+                              className="booking-input"
+                              placeholder="https://github.com/yourname/your-project"
+                              value={repoUrl}
+                              onChange={(e) => setRepoUrl(e.target.value)}
+                              required
+                            />
+                            <p className="booking-hint">
+                              GitHub, GitLab or Bitbucket — so your coach can study your code beforehand.
+                            </p>
+                          </>
+                        )}
+                      </div>
+
+                      <button
+                        className="btn-primary book-btn"
+                        onClick={handleBook}
+                        disabled={booking || topic.trim().length < 5 || (isProjectHelp && !repoUrl.trim())}
+                      >
                         {booking
                           ? 'Booking…'
                           : hasUsedFreeSession ? 'Pay & Confirm — €39.99' : 'Confirm Free Session'}

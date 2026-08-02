@@ -7,6 +7,7 @@ import MyWork from './pages/MyWork';
 import Scores from './pages/Scores';
 import CheatSheet from './pages/CheatSheet';
 import Coaching from './pages/Coaching';
+import Admin from './pages/Admin';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import './App.css';
 
@@ -22,6 +23,7 @@ function App() {
           <Route path="/scores" element={<ProtectedRoute><Scores /></ProtectedRoute>} />
           <Route path="/cheat-sheet" element={<ProtectedRoute><CheatSheet /></ProtectedRoute>} />
           <Route path="/coaching" element={<ProtectedRoute><Coaching /></ProtectedRoute>} />
+          <Route path="/admin" element={<ProtectedRoute adminOnly><Admin /></ProtectedRoute>} />
         </Routes>
       </MainLayout>
     </Router>

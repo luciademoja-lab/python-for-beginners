@@ -6,6 +6,7 @@ interface User {
   id: number;
   name: string;
   email: string;
+  isAdmin?: boolean;
 }
 
 interface AuthResponse {
@@ -15,6 +16,7 @@ interface AuthResponse {
 
 interface AuthContextType {
   isAuthenticated: boolean;
+  isAdmin: boolean;
   loading: boolean;
   user: User | null;
   userEmail: string | null;
@@ -74,6 +76,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     <AuthContext.Provider
       value={{
         isAuthenticated: user !== null,
+        isAdmin: user?.isAdmin === true,
         loading,
         user,
         userEmail: user?.email ?? null,

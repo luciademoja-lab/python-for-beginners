@@ -4,7 +4,7 @@ import Button from '../../atoms/Button/Button';
 import '../../Navbar.css';
 
 const Header = () => {
-  const { isAuthenticated, user, logout } = useAuth();
+  const { isAuthenticated, isAdmin, user, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -24,6 +24,7 @@ const Header = () => {
             <li><Link to="/scores">Scores</Link></li>
             <li><Link to="/cheat-sheet">Cheat Sheet</Link></li>
             <li><Link to="/coaching">Coaching</Link></li>
+            {isAdmin && <li><Link to="/admin">📊 Back office</Link></li>}
           </>
         )}
       </ul>
