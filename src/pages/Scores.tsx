@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import './Scores.css';
 
@@ -7,6 +8,8 @@ interface LeaderboardEntry {
   name: string;
   score: number;
   isYou: boolean;
+  /** Only present when that learner made their profile public. */
+  userId?: number | null;
 }
 
 const Scores = () => {
@@ -52,7 +55,15 @@ const Scores = () => {
                       {entry.rank > 3 && `${entry.rank}.`}
                     </td>
                     <td>
-                      {entry.name}
+                      {/* Only public profiles are visitable; everyone else
+                          still appears, just not as a link. */}
+                      {entry.userId ? (
+                        <Link to={`/u/${entry.userId}`} className="leaderboard-name-link">
+                          {entry.name}
+                        </Link>
+                      ) : (
+                        entry.name
+                      )}
                       {entry.isYou && ' (you)'}
                     </td>
                     <td className="score-cell">{entry.score} pts</td>

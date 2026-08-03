@@ -1,0 +1,58 @@
+.notfound-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 60vh;
+}
+
+.notfound-card {
+  max-width: 520px;
+  text-align: center;
+}
+
+.notfound-code {
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 1;
+  margin: 0 0 0.5rem;
+  background: linear-gradient(135deg, #e0aaff, #9d4edd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.notfound-card h1 {
+  font-size: 1.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.notfound-text {
+  color: var(--text-secondary);
+  margin-bottom: 1.75rem;
+}
+
+.notfound-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .notfound-container {
+    min-height: auto;
+    padding: 1.5rem 0;
+  }
+
+  .notfound-code {
+    font-size: 3rem;
+  }
+
+  .notfound-card h1 {
+    font-size: 1.35rem;
+  }
+
+  .notfound-actions {
+    flex-direction: column;
+  }
+}

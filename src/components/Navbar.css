@@ -129,3 +129,14 @@
     text-align: center;
   }
 }
+
+/* The greeting doubles as the way into your own profile. */
+.navbar-greeting {
+  color: var(--text-secondary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.navbar-greeting:hover {
+  color: var(--primary-hover);
+}

@@ -1,0 +1,195 @@
+.profile-page {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.profile-card h1 {
+  color: var(--primary-hover);
+  margin-bottom: 0.25rem;
+}
+
+.profile-card h2 {
+  color: var(--primary-hover);
+  font-size: 1.15rem;
+  margin-bottom: 0.75rem;
+}
+
+.profile-email {
+  color: var(--text-secondary);
+  margin-top: 0;
+  font-size: 0.9rem;
+}
+
+.profile-bio {
+  color: var(--text-secondary);
+  margin-top: 0.5rem;
+}
+
+.profile-stats {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin: 1.5rem 0;
+}
+
+.profile-stats > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-stat-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.profile-stat-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.profile-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1.5rem;
+  margin: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.profile-facts dt {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.profile-facts dd {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.field-hint {
+  margin: -0.6rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.profile-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 90px;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  font: inherit;
+  resize: vertical;
+  margin-bottom: 1rem;
+}
+
+.profile-textarea:focus {
+  outline: none;
+  border-color: var(--primary-hover);
+}
+
+.profile-privacy-intro {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-top: 0;
+}
+
+.switch-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  cursor: pointer;
+}
+
+.switch-row input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin: 0.15rem 0 0;
+  accent-color: var(--primary-color);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.switch-row-main {
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  margin-bottom: 0.5rem;
+}
+
+.switch-note {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 400;
+  margin-top: 0.2rem;
+}
+
+.switch-group {
+  border: none;
+  margin: 0;
+  padding: 0 0 0 0.5rem;
+}
+
+/* Optional switches mean nothing while the profile is private — say so
+   visually rather than letting people toggle things with no effect. */
+.switch-group:disabled {
+  opacity: 0.45;
+}
+
+.switch-group:disabled .switch-row {
+  cursor: not-allowed;
+}
+
+.profile-never-shared {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.profile-preview-link {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+  .profile-page {
+    gap: 1rem;
+  }
+
+  .profile-stats {
+    gap: 1.25rem;
+    margin: 1.25rem 0;
+  }
+
+  .profile-stat-value {
+    font-size: 1.2rem;
+  }
+
+  .profile-textarea {
+    font-size: 16px;
+  }
+
+  .switch-row {
+    padding: 0.8rem 0;
+  }
+
+  .switch-row input[type='checkbox'] {
+    width: 20px;
+    height: 20px;
+  }
+}

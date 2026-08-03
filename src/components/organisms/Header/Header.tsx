@@ -18,7 +18,7 @@ const Header = () => {
         <Link to="/">Python for Beginners</Link>
       </div>
       <ul className="navbar-links">
-        {isAuthenticated && (
+        {isAuthenticated ? (
           <>
             <li><Link to="/my-work">My Work</Link></li>
             <li><Link to="/scores">Scores</Link></li>
@@ -26,14 +26,21 @@ const Header = () => {
             <li><Link to="/coaching">Coaching</Link></li>
             {isAdmin && <li><Link to="/admin">📊 Back office</Link></li>}
           </>
+        ) : (
+          /* Signed-out visitors had no links at all: nothing to explore and no
+             way back to the book once they'd scrolled past it. */
+          <>
+            <li><Link to="/#book">The book</Link></li>
+            <li><Link to="/register">Redeem your Book ID</Link></li>
+          </>
         )}
       </ul>
       <div className="navbar-auth">
         {isAuthenticated ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <span style={{ color: 'var(--text-color)', fontWeight: 500 }}>
+            <Link to="/profile" className="navbar-greeting">
               Hi, {user?.name ?? user?.email}
-            </span>
+            </Link>
             <Button variant="secondary" onClick={handleLogout}>Logout</Button>
           </div>
         ) : (

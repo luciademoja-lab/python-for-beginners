@@ -1,5 +1,6 @@
 import React from 'react';
 import Header from '../../organisms/Header/Header';
+import Footer from '../../Footer';
 
 const MainLayout: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   return (
@@ -8,6 +9,8 @@ const MainLayout: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
       <div className="content-wrapper">
         {children}
       </div>
+      {/* Carries the privacy and terms links on every page. */}
+      <Footer />
     </div>
   );
 };

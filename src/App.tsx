@@ -4,6 +4,11 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import ResetPassword from './pages/ResetPassword';
+import Privacy from './pages/Privacy';
+import Terms from './pages/Terms';
+import NotFound from './pages/NotFound';
+import Profile from './pages/Profile';
+import PublicProfile from './pages/PublicProfile';
 import MyWork from './pages/MyWork';
 import Scores from './pages/Scores';
 import CheatSheet from './pages/CheatSheet';
@@ -27,6 +32,13 @@ function App() {
           <Route path="/cheat-sheet" element={<ProtectedRoute><CheatSheet /></ProtectedRoute>} />
           <Route path="/coaching" element={<ProtectedRoute><Coaching /></ProtectedRoute>} />
           <Route path="/admin" element={<ProtectedRoute adminOnly><Admin /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+          {/* Public profiles: the API answers 404 for anyone who kept theirs private. */}
+          <Route path="/u/:userId" element={<ProtectedRoute><PublicProfile /></ProtectedRoute>} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
+          {/* Catch-all: without it a mistyped URL renders a blank page. */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </MainLayout>
     </Router>

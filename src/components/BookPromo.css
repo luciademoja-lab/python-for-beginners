@@ -1,0 +1,148 @@
+.book-promo {
+  width: 100%;
+}
+
+.book-promo-intro {
+  margin-bottom: 2rem;
+}
+
+.book-promo-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--primary-hover);
+  margin: 0 0 0.5rem;
+}
+
+.book-promo-intro h2 {
+  font-size: 2.2rem;
+  margin-bottom: 0.35rem;
+  background: linear-gradient(135deg, #e0aaff, #9d4edd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.book-promo-subtitle {
+  color: var(--text-secondary);
+  max-width: 620px;
+  margin: 0 auto 0.4rem;
+}
+
+.book-promo-author {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.book-promo-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 1.5rem;
+}
+
+.book-promo-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.book-promo-card h3 {
+  color: var(--primary-hover);
+  margin-bottom: 1rem;
+}
+
+.book-highlights {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.book-highlights li {
+  position: relative;
+  padding-left: 1.5rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.book-highlights li::before {
+  content: '›';
+  position: absolute;
+  left: 0.35rem;
+  color: var(--primary-hover);
+  font-weight: 700;
+}
+
+.book-highlights code {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+  font-size: 0.9em;
+  color: #c77dff;
+}
+
+.book-cta {
+  margin-top: auto;
+  text-align: center;
+}
+
+/* A disabled call to action should look unavailable, not broken. */
+.book-cta:disabled {
+  opacity: 0.55;
+  cursor: default;
+  box-shadow: none;
+}
+
+.book-cta:disabled:hover {
+  background-color: var(--primary-color);
+  transform: none;
+  box-shadow: none;
+}
+
+.book-promo-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.book-access-note {
+  margin-top: auto;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.book-access-note h4 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.book-access-note p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin: 0 0 1rem;
+}
+
+@media (max-width: 600px) {
+  .book-promo-intro h2 {
+    font-size: 1.6rem;
+  }
+
+  .book-promo-subtitle {
+    font-size: 0.95rem;
+  }
+
+  .book-promo-body {
+    gap: 1rem;
+  }
+
+  .book-cta,
+  .book-access-note .btn-secondary {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
