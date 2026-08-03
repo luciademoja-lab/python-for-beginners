@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../api/client';
+import { usePricing } from '../hooks/usePricing';
 import './Coaching.css';
 
 const MONTH_NAMES = [
@@ -104,6 +105,10 @@ const Coaching = () => {
   const [topic, setTopic] = useState('');
   const [isProjectHelp, setIsProjectHelp] = useState(false);
   const [repoUrl, setRepoUrl] = useState('');
+
+  // `price` is the real charge (always euro); `approx` is an indicative amount
+  // in the reader's own currency, or null when no reliable rate is available.
+  const { price, approx, approxNote } = usePricing();
 
   const hasUsedFreeSession = sessionsData?.hasUsedFreeSession ?? false;
   const coachTz = availability?.timezone ?? 'Europe/Rome';
@@ -268,11 +273,18 @@ const Coaching = () => {
           </h1>
           <p className="coaching-subtitle">
             {hasUsedFreeSession
-              ? 'Continue your Python journey with a 1:1 session — just €39.99.'
+              ? `Continue your Python journey with a 1:1 session — just ${price}.`
               : 'As a reader of the book, you get one complimentary 1:1 session with your coach.'}
           </p>
           {hasUsedFreeSession && (
-            <div className="coaching-price-tag">€39.99 / session</div>
+            <>
+              <div className="coaching-price-tag">{price} / session</div>
+              {approx && (
+                <div className="coaching-price-approx">
+                  {approx} — {approxNote}
+                </div>
+              )}
+            </>
           )}
           <div className="coaching-meta">
             <span>⏱ 40 minutes</span>
@@ -447,7 +459,7 @@ const Coaching = () => {
                         <span>💰</span>
                         <span>
                           {hasUsedFreeSession
-                            ? '€39.99'
+                            ? <>{price}{approx && <span className="price-approx-inline"> ({approx})</span>}</>
                             : <strong style={{ color: '#2ecc71' }}>Free (your reader bonus)</strong>}
                         </span>
                       </div>
@@ -506,7 +518,7 @@ const Coaching = () => {
                       >
                         {booking
                           ? 'Booking…'
-                          : hasUsedFreeSession ? 'Pay & Confirm — €39.99' : 'Confirm Free Session'}
+                          : hasUsedFreeSession ? `Pay & Confirm — ${price}` : 'Confirm Free Session'}
                       </button>
                     </div>
                   )}
