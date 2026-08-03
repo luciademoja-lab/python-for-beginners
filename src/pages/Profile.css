@@ -193,3 +193,27 @@
     height: 20px;
   }
 }
+
+/* Unverified-email notice */
+.verify-banner {
+  border-left: 4px solid #ffb400;
+}
+
+.verify-banner p {
+  margin: 0 0 0.75rem;
+  color: var(--text-secondary);
+}
+
+.verify-banner strong {
+  color: var(--text-primary);
+}
+
+.verify-banner-msg {
+  color: #2ecc71 !important;
+  margin-bottom: 0 !important;
+}
+
+.verified-badge {
+  color: #2ecc71;
+  font-weight: 600;
+}

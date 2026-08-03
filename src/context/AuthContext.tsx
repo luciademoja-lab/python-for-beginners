@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { api, clearToken, getToken, setToken } from '../api/client';
 
 interface User {
+  emailVerified?: boolean;
   id: number;
   name: string;
   email: string;

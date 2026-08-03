@@ -9,6 +9,8 @@ import Terms from './pages/Terms';
 import NotFound from './pages/NotFound';
 import Profile from './pages/Profile';
 import PublicProfile from './pages/PublicProfile';
+import VerifyEmail from './pages/VerifyEmail';
+import Certificate from './pages/Certificate';
 import MyWork from './pages/MyWork';
 import Scores from './pages/Scores';
 import CheatSheet from './pages/CheatSheet';
@@ -35,6 +37,8 @@ function App() {
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           {/* Public profiles: the API answers 404 for anyone who kept theirs private. */}
           <Route path="/u/:userId" element={<ProtectedRoute><PublicProfile /></ProtectedRoute>} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/certificate" element={<ProtectedRoute><Certificate /></ProtectedRoute>} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           {/* Catch-all: without it a mistyped URL renders a blank page. */}

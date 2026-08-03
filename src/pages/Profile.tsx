@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiError, api } from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import { PasswordField } from '../components/PasswordField';
 import { AGE_RANGES, COUNTRIES } from '../data/profile';
 import './Profile.css';
 
@@ -39,7 +41,20 @@ const formatDate = (iso: string) =>
  * says plainly what each one exposes.
  */
 const Profile = () => {
+  const { user } = useAuth();
   const [profile, setProfile] = useState<MyProfile | null>(null);
+
+  // Email verification
+  const [verifyMsg, setVerifyMsg] = useState('');
+  const [verifySending, setVerifySending] = useState(false);
+
+  // Password change
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [pwError, setPwError] = useState('');
+  const [pwDone, setPwDone] = useState('');
+  const [pwSaving, setPwSaving] = useState(false);
   const [github, setGithub] = useState('');
   const [bio, setBio] = useState('');
   const [error, setError] = useState('');
@@ -90,11 +105,75 @@ const Profile = () => {
 
   const toggle = (key: string, value: boolean) => patch({ [key]: value });
 
+  const resendVerification = async () => {
+    setVerifySending(true);
+    try {
+      const resp = await api.post<{ message: string }>('/api/auth/resend-verification');
+      setVerifyMsg(resp.message);
+    } catch {
+      setVerifyMsg('Could not send it right now. Please try again later.');
+    } finally {
+      setVerifySending(false);
+    }
+  };
+
+  const changePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwError('');
+    setPwDone('');
+    if (newPassword.length < 8) {
+      setPwError('The new password must be at least 8 characters long.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPwError('The two new passwords do not match.');
+      return;
+    }
+    setPwSaving(true);
+    try {
+      await api.post('/api/auth/change-password', { currentPassword, newPassword });
+      setPwDone('Password updated.');
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (err) {
+      setPwError(err instanceof ApiError ? err.message : 'Could not change your password.');
+    } finally {
+      setPwSaving(false);
+    }
+  };
+
   return (
     <div className="profile-page">
+      {/* Nothing is blocked while unverified — but a typo'd address means the
+          Zoom link for a session never arrives, so say so early. */}
+      {user && !user.emailVerified && (
+        <div className="glass-panel verify-banner">
+          <p>
+            <strong>Confirm your email address.</strong> Until you do, booking confirmations
+            and the Zoom link for your coaching sessions may not reach you.
+          </p>
+          {verifyMsg ? (
+            <p className="verify-banner-msg">{verifyMsg}</p>
+          ) : (
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={resendVerification}
+              disabled={verifySending}
+            >
+              {verifySending ? 'Sending…' : 'Send me the link again'}
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="glass-panel profile-card">
         <h1>{profile.name}</h1>
-        <p className="profile-email">{profile.email}</p>
+        <p className="profile-email">
+          {profile.email}
+          {user?.emailVerified && <span className="verified-badge"> ✓ confirmed</span>}
+        </p>
 
         <div className="profile-stats">
           <div>
@@ -210,6 +289,39 @@ const Profile = () => {
             <Link to={`/u/${profile.id}`}>See your profile as others see it →</Link>
           </p>
         )}
+      </div>
+
+      <div className="glass-panel profile-card">
+        <h2>Change your password</h2>
+        <form onSubmit={changePassword}>
+          {pwError && <div className="auth-error">{pwError}</div>}
+          {pwDone && <div className="auth-success">{pwDone}</div>}
+          <PasswordField
+            id="current-password"
+            label="Current password"
+            value={currentPassword}
+            onChange={setCurrentPassword}
+            autoComplete="current-password"
+          />
+          <PasswordField
+            id="new-password-profile"
+            label="New password"
+            value={newPassword}
+            onChange={setNewPassword}
+            placeholder="At least 8 characters"
+            autoComplete="new-password"
+          />
+          <PasswordField
+            id="confirm-new-password-profile"
+            label="Confirm new password"
+            value={confirmPassword}
+            onChange={setConfirmPassword}
+            autoComplete="new-password"
+          />
+          <button type="submit" className="btn-primary full-width" disabled={pwSaving}>
+            {pwSaving ? 'Saving…' : 'Update password'}
+          </button>
+        </form>
       </div>
     </div>
   );

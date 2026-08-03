@@ -1,0 +1,199 @@
+.certificate-page {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.certificate-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+/* --- Not earned yet --- */
+
+.certificate-locked {
+  text-align: center;
+}
+
+.certificate-locked h1 {
+  color: var(--primary-hover);
+  font-size: 1.5rem;
+}
+
+.certificate-locked p {
+  color: var(--text-secondary);
+}
+
+.certificate-progress {
+  margin: 1.75rem 0;
+}
+
+.certificate-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+
+.certificate-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #9d4edd, #e0aaff);
+  transition: width 0.4s ease;
+}
+
+/* --- The certificate itself --- */
+
+.certificate-sheet {
+  background: #fdfcff;
+  color: #1a1a2e;
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.certificate-inner {
+  border: 2px solid #9d4edd;
+  border-radius: 8px;
+  padding: 3rem 2.5rem;
+  text-align: center;
+}
+
+.certificate-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #7b2cbf;
+  margin: 0 0 2rem;
+}
+
+.certificate-awarded {
+  color: #555;
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.certificate-name {
+  font-size: 2.4rem;
+  font-weight: 800;
+  margin: 0 0 1.5rem;
+  color: #3c096c;
+  line-height: 1.15;
+}
+
+.certificate-body {
+  max-width: 32rem;
+  margin: 0 auto 2rem;
+  line-height: 1.7;
+  color: #333;
+}
+
+.certificate-meta {
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+}
+
+.certificate-meta > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.certificate-meta-value {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #3c096c;
+}
+
+.certificate-meta-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #777;
+}
+
+.certificate-signature {
+  font-size: 1.3rem;
+  font-style: italic;
+  margin: 0;
+  color: #3c096c;
+}
+
+.certificate-signature-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #777;
+  margin: 0.2rem 0 0;
+  padding-top: 0.4rem;
+  border-top: 1px solid #ddd;
+  display: inline-block;
+}
+
+.certificate-share {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 600px) {
+  .certificate-inner {
+    padding: 2rem 1.25rem;
+  }
+
+  .certificate-name {
+    font-size: 1.7rem;
+  }
+
+  .certificate-body {
+    font-size: 0.95rem;
+  }
+
+  .certificate-meta {
+    gap: 1.5rem;
+  }
+
+  .certificate-actions {
+    flex-direction: column;
+  }
+}
+
+/* Printing is the export route: everything but the certificate disappears, so
+   "Save as PDF" gives a clean sheet rather than a screenshot of the site. */
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .navbar,
+  .site-footer,
+  .certificate-actions,
+  .certificate-share {
+    display: none !important;
+  }
+
+  .main-content,
+  .content-wrapper,
+  .certificate-page {
+    padding: 0;
+    margin: 0;
+    max-width: none;
+  }
+
+  .certificate-sheet {
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+  }
+
+  .certificate-inner {
+    border-color: #7b2cbf;
+    page-break-inside: avoid;
+  }
+}
