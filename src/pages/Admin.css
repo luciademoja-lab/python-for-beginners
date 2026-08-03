@@ -213,3 +213,48 @@
   background: rgba(241, 196, 15, 0.2);
   color: #f1c40f;
 }
+
+/* --- Review moderation --- */
+
+.admin-hint {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin: 0 0 1rem;
+}
+
+.review-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.review-badge-pending {
+  background: rgba(255, 180, 0, 0.18);
+  color: #ffb400;
+}
+
+.review-badge-approved {
+  background: rgba(46, 204, 113, 0.18);
+  color: #2ecc71;
+}
+
+.review-badge-rejected {
+  background: rgba(231, 76, 60, 0.18);
+  color: #e74c3c;
+}
+
+.review-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.review-actions button {
+  padding: 0.35em 0.7em;
+  font-size: 0.8rem;
+  box-shadow: none;
+}

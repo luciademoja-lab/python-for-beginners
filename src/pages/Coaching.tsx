@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import { usePricing } from '../hooks/usePricing';
+import { ReviewForm } from '../components/ReviewForm';
 import './Coaching.css';
 
 const MONTH_NAMES = [
@@ -250,6 +251,11 @@ const Coaching = () => {
   const nowCutoff = new Date(Date.now() - 24 * 3600 * 1000);
   const upcoming = (sessionsData?.sessions ?? []).filter(
     s => s.status === 'booked' && new Date(`${s.date}T${s.time}:00`) > nowCutoff,
+  );
+  // Only people who actually had a session are asked to review it. The email
+  // invitation links straight to #review at the bottom of this page.
+  const hasPastSession = (sessionsData?.sessions ?? []).some(
+    s => s.status !== 'cancelled' && new Date(`${s.date}T${s.time}:00`) < nowCutoff,
   );
 
   return (
@@ -533,6 +539,8 @@ const Coaching = () => {
           </div>
         </>
       )}
+
+      {hasPastSession && <ReviewForm />}
     </div>
   );
 };

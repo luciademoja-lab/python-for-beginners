@@ -2,6 +2,18 @@ import { useEffect, useState } from 'react';
 import { api } from '../api/client';
 import './Admin.css';
 
+interface AdminReview {
+  id: number;
+  rating: number;
+  body: string;
+  authorName: string;
+  authorEmail: string;
+  authorCountry: string | null;
+  hadCoachingSession: boolean;
+  status: string;
+  createdAt: string;
+}
+
 interface PeriodCounts {
   day: number;
   week: number;
@@ -46,6 +58,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const Admin = () => {
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [sessions, setSessions] = useState<AdminSession[]>([]);
+  const [reviews, setReviews] = useState<AdminReview[]>([]);
+  const [moderating, setModerating] = useState<number | null>(null);
   const [error, setError] = useState('');
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
@@ -57,13 +71,27 @@ const Admin = () => {
     Promise.all([
       api.get<AdminStats>('/api/admin/stats'),
       api.get<AdminSession[]>('/api/admin/sessions?limit=500'),
+      api.get<AdminReview[]>('/api/admin/reviews'),
     ])
-      .then(([s, list]) => {
+      .then(([s, list, revs]) => {
         setStats(s);
         setSessions(list);
+        setReviews(revs);
       })
       .catch(() => setError('Could not load the back office.'));
   }, []);
+
+  const moderate = async (id: number, status: 'approved' | 'rejected' | 'pending') => {
+    setModerating(id);
+    try {
+      const updated = await api.post<AdminReview>(`/api/admin/reviews/${id}`, { status });
+      setReviews(current => current.map(r => (r.id === id ? updated : r)));
+    } catch {
+      setError('Could not update that review.');
+    } finally {
+      setModerating(null);
+    }
+  };
 
   if (error) {
     return <div className="admin-page"><div className="glass-panel admin-card"><p>{error}</p></div></div>;
@@ -235,6 +263,59 @@ const Admin = () => {
               </tbody>
             </table>
           </div>
+        )}
+      </div>
+
+      <div className="glass-panel admin-card">
+        <h2>Reviews</h2>
+        {reviews.length === 0 ? (
+          <p>No reviews yet.</p>
+        ) : (
+          <>
+            <p className="admin-hint">
+              Nothing appears on the home page until you approve it, and the section
+              stays hidden until there are at least 3 approved reviews.
+            </p>
+            <div className="admin-table-wrapper">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Rating</th>
+                    <th>Review</th>
+                    <th>Author</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {reviews.map(r => (
+                    <tr key={r.id}>
+                      <td><span className={`review-badge review-badge-${r.status}`}>{r.status}</span></td>
+                      <td>{'\u2605'.repeat(r.rating)}</td>
+                      <td className="admin-topic-cell">{r.body}</td>
+                      <td>
+                        {r.authorName}
+                        <br />
+                        <span className="admin-email">{r.authorEmail}</span>
+                        {r.hadCoachingSession && <><br /><span className="admin-email">had a session</span></>}
+                      </td>
+                      <td className="review-actions">
+                        {r.status !== 'approved' && (
+                          <button className="btn-secondary" disabled={moderating === r.id} onClick={() => moderate(r.id, 'approved')}>Approve</button>
+                        )}
+                        {r.status !== 'rejected' && (
+                          <button className="btn-secondary" disabled={moderating === r.id} onClick={() => moderate(r.id, 'rejected')}>Reject</button>
+                        )}
+                        {r.status !== 'pending' && (
+                          <button className="btn-secondary" disabled={moderating === r.id} onClick={() => moderate(r.id, 'pending')}>Undo</button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>

@@ -1,0 +1,160 @@
+.reviews-section {
+  width: 100%;
+}
+
+.reviews-header {
+  margin-bottom: 2rem;
+}
+
+.reviews-header h2 {
+  color: var(--primary-hover);
+  margin-bottom: 0.5rem;
+}
+
+.reviews-average {
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.review-stars {
+  color: #ffb400;
+  letter-spacing: 0.08em;
+}
+
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 1.5rem;
+}
+
+.review-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.review-body {
+  margin: 0;
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+/* Quotation marks are decorative; the text itself is what matters. */
+.review-body::before {
+  content: '“';
+}
+
+.review-body::after {
+  content: '”';
+}
+
+.review-author {
+  margin-top: auto;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.review-flag {
+  font-style: normal;
+}
+
+.review-verified {
+  font-weight: 500;
+  color: var(--primary-hover);
+}
+
+/* --- Review form (Coaching page) --- */
+
+.review-form-panel {
+  margin-top: 2rem;
+}
+
+.review-form-panel h3 {
+  margin: 0 0 0.35rem;
+  color: var(--primary-hover);
+}
+
+.review-form-intro {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin: 0 0 1rem;
+}
+
+.rating-picker {
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.rating-star {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0.2rem;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #6b6b8a;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.rating-star:hover {
+  background: none;
+  box-shadow: none;
+  transform: scale(1.1);
+}
+
+.rating-star.on {
+  color: #ffb400;
+}
+
+.rating-star:focus-visible {
+  outline: 2px solid var(--primary-hover);
+  border-radius: 4px;
+}
+
+.review-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 110px;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  font: inherit;
+  resize: vertical;
+}
+
+.review-textarea:focus {
+  outline: none;
+  border-color: var(--primary-hover);
+}
+
+.review-status {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin: 0.5rem 0 0;
+}
+
+@media (max-width: 600px) {
+  .reviews-grid {
+    gap: 1rem;
+  }
+
+  .review-body {
+    font-size: 0.95rem;
+  }
+
+  .rating-star {
+    font-size: 2rem;
+    padding: 0.3rem;
+  }
+
+  /* 16px stops iOS Safari zooming when the field takes focus. */
+  .review-textarea {
+    font-size: 16px;
+  }
+}

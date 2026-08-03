@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Reviews } from '../components/Reviews';
 import './Home.css';
 
 const Home = () => {
@@ -30,6 +31,9 @@ const Home = () => {
           <p>Build applications you can show off to friends and future employers.</p>
         </div>
       </section>
+
+      {/* Renders nothing until there are enough approved reviews. */}
+      <Reviews />
     </div>
   );
 };
