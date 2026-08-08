@@ -26,7 +26,7 @@ const Home = () => {
           <>
             <div className="hero-cta">
               {/* The honest primary action depends on whether they can buy yet. */}
-              <Link to="/register" className="btn-primary large-btn">
+              <Link to="/redeem" className="btn-primary large-btn">
                 I have the book — let me in
               </Link>
               {PURCHASE_URL ? (
@@ -46,7 +46,7 @@ const Home = () => {
             </div>
             {/* Said here, before the sign-up form asks for it. */}
             <p className="hero-note">
-              The exercises unlock with the Book Access ID you'll find {ACCESS_ID_LOCATION}.
+              Got the book? {ACCESS_ID_LOCATION}
             </p>
           </>
         )}

@@ -9,11 +9,20 @@
 export const BOOK_TITLE = 'Python Made Simple';
 export const BOOK_SUBTITLE = 'The Beginner-Friendly Crash Course to Start Coding Fast';
 
-/** Empty until the book is published. */
-export const PURCHASE_URL = '';
+/**
+ * Amazon listing. Kept in the short /dp/ASIN form on purpose: the long URL
+ * Amazon gives you is full of search-session tracking that would go stale and
+ * leak how the link was found.
+ */
+export const PURCHASE_URL = 'https://www.amazon.com/dp/B0HC46YNP6';
 
-/** Where the reader finds their Book Access ID. Update if the layout changes. */
-export const ACCESS_ID_LOCATION = 'in the bonus section at the end of your book';
+/**
+ * How a reader gets their access code. Amazon ships identical copies, so a
+ * unique code cannot be printed in each one — the book carries a link to
+ * /redeem instead, and the code is issued there.
+ */
+export const ACCESS_ID_LOCATION =
+  'Follow the link in the bonus section at the end of the book to claim your personal access ID.';
 
 export const BOOK_HIGHLIGHTS = [
   'No confusing jargon and no endless theory — clear lessons you can follow from zero.',

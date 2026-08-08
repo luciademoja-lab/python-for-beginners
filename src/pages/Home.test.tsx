@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import Home from './Home';
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { mockFetch, renderWithProviders } from '../test-utils';
+import { PURCHASE_URL } from '../data/book';
 
 describe('Home Page', () => {
   beforeEach(() => {
@@ -16,8 +17,9 @@ describe('Home Page', () => {
   it('renders hero section correctly', () => {
     renderWithProviders(<Home />);
     expect(screen.getByText('Master Python, One Line at a Time')).toBeInTheDocument();
+    // Two honest paths for a stranger: redeem the book you own, or go buy it.
     expect(screen.getByText('I have the book — let me in')).toBeInTheDocument();
-    expect(screen.getByText('I already have an account')).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Get the book' }).length).toBeGreaterThan(0);
   });
 
   it('renders feature cards', () => {
@@ -36,8 +38,18 @@ describe('Home Page', () => {
     expect(screen.getByText(/free 1:1 coaching session/i)).toBeInTheDocument();
   });
 
-  it('shows "Coming soon" while the book has no purchase link yet', () => {
+  it('sends visitors to the real listing now that the book is published', () => {
     renderWithProviders(<Home />);
-    expect(screen.getByRole('button', { name: 'Coming soon' })).toBeDisabled();
+    // PURCHASE_URL is set, so the CTA must be a working link, not the
+    // disabled "Coming soon" placeholder.
+    // The hero and the book section both link out; both must point at the
+    // real listing, not at the disabled placeholder.
+    const ctas = screen.getAllByRole('link', { name: 'Get the book' });
+    expect(ctas.length).toBe(2);
+    for (const cta of ctas) {
+      expect(cta).toHaveAttribute('href', PURCHASE_URL);
+      expect(cta).toHaveAttribute('target', '_blank');
+    }
+    expect(screen.queryByText('Coming soon')).not.toBeInTheDocument();
   });
 });

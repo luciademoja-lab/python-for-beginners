@@ -38,7 +38,13 @@ describe('Admin back office', () => {
   });
 
   it('shows KPIs, activity table and bookings', async () => {
-    mockFetch({ '/api/admin/stats': STATS, '/api/admin/sessions': SESSIONS });
+    // The page loads stats, sessions AND reviews in one Promise.all — leaving
+    // any of them unmocked makes the whole page fall into its error state.
+    mockFetch({
+      '/api/admin/stats': STATS,
+      '/api/admin/sessions': SESSIONS,
+      '/api/admin/reviews': [],
+    });
     renderWithProviders(<Admin />);
 
     expect(await screen.findByText('Registered learners')).toBeInTheDocument();
@@ -47,6 +53,35 @@ describe('Admin back office', () => {
     expect(screen.getByText('Unique logins')).toBeInTheDocument();
     expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
     expect(screen.getByText(/Loops and lists confuse me/)).toBeInTheDocument();
+    expect(screen.getByText('Reviews')).toBeInTheDocument();
+    expect(screen.getByText('No reviews yet.')).toBeInTheDocument();
+  });
+
+  it('lists reviews waiting for moderation', async () => {
+    mockFetch({
+      '/api/admin/stats': STATS,
+      '/api/admin/sessions': SESSIONS,
+      '/api/admin/reviews': [
+        {
+          id: 1,
+          rating: 5,
+          body: 'The coaching session finally made loops click for me.',
+          authorName: 'Ada Lovelace',
+          authorEmail: 'ada@example.com',
+          authorCountry: 'IT',
+          hadCoachingSession: true,
+          status: 'pending',
+          createdAt: '2026-08-01T10:00:00Z',
+        },
+      ],
+    });
+    renderWithProviders(<Admin />);
+
+    expect(await screen.findByText(/finally made loops click/)).toBeInTheDocument();
+    expect(screen.getByText('pending')).toBeInTheDocument();
+    // Nothing reaches the home page without an explicit decision.
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeInTheDocument();
   });
 
   it('shows an error when the API refuses', async () => {

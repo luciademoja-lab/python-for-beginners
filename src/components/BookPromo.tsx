@@ -77,10 +77,10 @@ export const BookPromo = () => (
         <div className="book-access-note">
           <h4>Already have the book?</h4>
           <p>
-            You'll find your <strong>Book Access ID</strong> {ACCESS_ID_LOCATION}. Enter it
-            when you sign up and everything above unlocks.
+            {ACCESS_ID_LOCATION} Tell us where to send it and it's yours — one code,
+            one account.
           </p>
-          <Link to="/register" className="btn-secondary">Redeem my Book Access ID</Link>
+          <Link to="/redeem" className="btn-secondary">Get my Book Access ID</Link>
         </div>
       </div>
     </div>
