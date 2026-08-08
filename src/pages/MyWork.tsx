@@ -3,6 +3,9 @@ import { useState, useEffect, useRef } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { python } from '@codemirror/lang-python';
 import { api } from '../api/client';
+import { useEntitlements } from '../context/EntitlementsContext';
+import { accessSummary, mayOpenModule } from '../data/access';
+import { BookWallModal } from '../components/BookWall';
 import './MyWork.css';
 
 interface Exercise {
@@ -37,6 +40,12 @@ type PyodideWindow = Window & {
 };
 
 const MyWork = () => {
+  // What this reader is entitled to. The API refuses anything they aren't —
+  // this only decides which padlock to draw and what the modal says.
+  const { entitlements } = useEntitlements();
+  // The module whose padlock was clicked, so the modal can name it.
+  const [wallModule, setWallModule] = useState<string | null>(null);
+
   // Server data
   const [modules, setModules] = useState<Module[] | null>(null);
   const [loadError, setLoadError] = useState('');
@@ -96,6 +105,22 @@ const MyWork = () => {
     };
     init();
   }, []);
+
+  // Progress and entitlements are saved separately, so a reader's saved place
+  // can sit past their wall — someone who read on a full account and later
+  // dropped to a trial would land on an exercise the server won't accept.
+  // Pull them back to the last module they may actually open.
+  useEffect(() => {
+    const max = entitlements?.maxModuleIdx;
+    if (max === null || max === undefined || max < 0) return;
+    if (selectedModuleIdx > max) {
+      // Entitlements arrive after the first render, so this correction cannot
+      // be made during it.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSelectedModuleIdx(max);
+      setSelectedExerciseIdx(0);
+    }
+  }, [entitlements, selectedModuleIdx]);
 
   // Reset editor when exercise changes
   useEffect(() => {
@@ -181,9 +206,19 @@ const MyWork = () => {
     }
   };
 
+  /**
+   * Locked because they haven't got there yet — the original padlock. Earned
+   * by working through the course, and nothing to do with what they paid.
+   */
   const isLocked = (mIdx: number, eIdx: number) => {
     return mIdx > unlockedModuleIdx || (mIdx === unlockedModuleIdx && eIdx > unlockedExerciseIdx);
   };
+
+  /**
+   * Locked because it isn't part of a trial. A different padlock and a
+   * different answer: this one has a way out, and the way out is the book.
+   */
+  const isBeyondPlan = (mIdx: number) => !mayOpenModule(entitlements, mIdx);
 
   const isCompleted = (mIdx: number, eIdx: number) => {
     return mIdx < unlockedModuleIdx || (mIdx === unlockedModuleIdx && eIdx < unlockedExerciseIdx);
@@ -211,46 +246,110 @@ const MyWork = () => {
     );
   }
 
+  // Trial over, or account switched off: there is no editor to show, only the
+  // way back in. The server already refuses to run or record anything here.
+  if (entitlements?.exercisesLocked) {
+    return (
+      <div className="mywork-locked">
+        <div className="glass-panel mywork-locked-card">
+          <h2>{entitlements.isActive ? 'Your free trial has ended' : 'Your account is paused'}</h2>
+          {entitlements.isActive ? (
+            <>
+              <p>
+                Thirty days go quickly. Everything you finished is still saved — the book
+                picks up exactly where you stopped, with all 97 exercises and a free 1:1
+                session with me.
+              </p>
+              <button className="btn-primary" onClick={() => setWallModule('')}>
+                Unlock the full course
+              </button>
+            </>
+          ) : (
+            <p>
+              Get in touch from the <a href="/messages">Messages</a> page and we'll sort it out.
+            </p>
+          )}
+        </div>
+        {wallModule !== null && <BookWallModal onClose={() => setWallModule(null)} />}
+      </div>
+    );
+  }
+
   return (
     <div className="mywork-container">
       {/* Sidebar */}
       <aside className="sidebar glass-panel">
         <div style={{ padding: '0.5rem 0', fontWeight: 600 }}>⭐ {totalPoints} pts</div>
-        {modules.map((mod, mIdx) => (
-          <div key={mIdx} className="module">
-            <h4>{mod.moduleTitle}</h4>
-            <ul>
-              {mod.exercises.map((ex, eIdx) => {
-                const locked = isLocked(mIdx, eIdx);
-                const completed = isCompleted(mIdx, eIdx);
-                const active = mIdx === selectedModuleIdx && eIdx === selectedExerciseIdx;
-                let className = '';
-                if (active) className = 'active';
-                if (locked) className += ' locked';
-                if (completed) className += ' completed';
 
-                return (
-                  <li
-                    key={eIdx}
-                    className={className.trim()}
-                    onClick={() => {
-                      if (!locked) {
-                        setSelectedModuleIdx(mIdx);
-                        setSelectedExerciseIdx(eIdx);
-                      }
-                    }}
-                  >
-                    {completed && <span style={{ marginRight: '0.5rem' }}>✅</span>}
-                    {locked && <span style={{ marginRight: '0.5rem' }}>🔒</span>}
-                    {(!locked && !completed) && <span style={{ marginRight: '0.5rem' }}>⏳</span>}
-                    {ex.title}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+        {/* Trial readers see the whole course, not a four-module one. Knowing
+            what's behind the padlock is the reason to buy the book. */}
+        {entitlements && !entitlements.hasBook && (
+          <button className="mywork-trial-banner" onClick={() => setWallModule('')}>
+            <strong>{accessSummary(entitlements)}</strong>
+            <small>
+              {entitlements.awaitingActivation
+                ? 'Modules 1–4 while we check your order'
+                : 'Tap to unlock all 97 exercises'}
+            </small>
+          </button>
+        )}
+
+        {modules.map((mod, mIdx) => {
+          const beyondPlan = isBeyondPlan(mIdx);
+          return (
+            <div key={mIdx} className={`module${beyondPlan ? ' module-beyond-plan' : ''}`}>
+              <h4>
+                {mod.moduleTitle}
+                {beyondPlan && <span className="module-plan-tag">📕 book</span>}
+              </h4>
+              <ul>
+                {mod.exercises.map((ex, eIdx) => {
+                  const locked = isLocked(mIdx, eIdx);
+                  const completed = isCompleted(mIdx, eIdx);
+                  const active = mIdx === selectedModuleIdx && eIdx === selectedExerciseIdx;
+                  let className = '';
+                  if (active) className = 'active';
+                  if (locked || beyondPlan) className += ' locked';
+                  if (completed) className += ' completed';
+
+                  return (
+                    <li
+                      key={eIdx}
+                      className={className.trim()}
+                      onClick={() => {
+                        // A padlock that explains itself. Clicking one the book
+                        // would open says so; clicking one they simply haven't
+                        // reached yet stays silent, as it always did.
+                        if (beyondPlan) {
+                          setWallModule(mod.moduleTitle);
+                        } else if (!locked) {
+                          setSelectedModuleIdx(mIdx);
+                          setSelectedExerciseIdx(eIdx);
+                        }
+                      }}
+                    >
+                      {completed && <span style={{ marginRight: '0.5rem' }}>✅</span>}
+                      {beyondPlan && <span style={{ marginRight: '0.5rem' }}>📕</span>}
+                      {locked && !beyondPlan && <span style={{ marginRight: '0.5rem' }}>🔒</span>}
+                      {!locked && !completed && !beyondPlan && (
+                        <span style={{ marginRight: '0.5rem' }}>⏳</span>
+                      )}
+                      {ex.title}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
       </aside>
+
+      {wallModule !== null && (
+        <BookWallModal
+          moduleTitle={wallModule || undefined}
+          onClose={() => setWallModule(null)}
+        />
+      )}
 
       {/* Main content */}
       <section className="work-content">

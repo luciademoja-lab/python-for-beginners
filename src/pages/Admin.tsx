@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
+import AdminUsers from '../components/AdminUsers';
+import AdminMessages from '../components/AdminMessages';
 import './Admin.css';
 
 interface AdminReview {
@@ -232,6 +234,11 @@ const Admin = () => {
           </div>
         )}
       </div>
+
+      {/* Both load themselves: a failure in either must not take the stats,
+          the calendar and the bookings down with it. */}
+      <AdminMessages />
+      <AdminUsers />
 
       <div className="glass-panel admin-card">
         <h2>All bookings</h2>

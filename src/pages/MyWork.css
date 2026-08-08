@@ -246,3 +246,93 @@
   background: transparent;
   color: var(--text-secondary);
 }
+
+/* --- The trial wall ---
+   Modules the book would open stay in the list, dimmed and tagged. Hiding
+   them would make the trial look like a four-module course, which is exactly
+   the impression that stops someone buying. */
+
+.mywork-trial-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: 100%;
+  margin: 0.25rem 0 0.9rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid rgba(255, 140, 0, 0.4);
+  border-radius: 10px;
+  background: rgba(255, 140, 0, 0.14);
+  box-shadow: none;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mywork-trial-banner:hover {
+  background: rgba(255, 140, 0, 0.24);
+  transform: none;
+  box-shadow: none;
+}
+
+.mywork-trial-banner strong {
+  font-size: 0.85rem;
+}
+
+.mywork-trial-banner small {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.sidebar .module-beyond-plan h4 {
+  opacity: 0.6;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.module-plan-tag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 140, 0, 0.2);
+  color: #ffab4d;
+}
+
+/* A locked-by-plan row is clickable — it opens the modal — so it must not
+   wear the "not-allowed" cursor of a row that leads nowhere. */
+.sidebar .module-beyond-plan li.locked {
+  cursor: pointer;
+  opacity: 0.55;
+}
+
+.sidebar .module-beyond-plan li.locked:hover {
+  opacity: 0.8;
+  color: var(--text-primary);
+}
+
+/* Trial expired: no editor, just the way back in. */
+.mywork-locked {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.mywork-locked-card {
+  max-width: 460px;
+  padding: 2rem 1.8rem;
+  text-align: center;
+}
+
+.mywork-locked-card h2 {
+  color: var(--primary-hover);
+  margin-bottom: 0.8rem;
+}
+
+.mywork-locked-card p {
+  color: var(--text-secondary);
+  margin-bottom: 1.3rem;
+}

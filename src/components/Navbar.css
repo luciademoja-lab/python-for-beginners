@@ -130,6 +130,43 @@
   }
 }
 
+/* Envelope + unread badge. The count comes from the server, which decides
+   what "unread" means on each side (see hooks/useUnreadMessages.ts). */
+.navbar-inbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.navbar-inbox:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.navbar-inbox-badge {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ff5e00;
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* The greeting doubles as the way into your own profile. */
 .navbar-greeting {
   color: var(--text-secondary);

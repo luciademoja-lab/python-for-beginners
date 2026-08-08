@@ -20,7 +20,13 @@ export interface RegisterInput {
   name: string;
   email: string;
   password: string;
-  bookId: string;
+  /**
+   * How they're getting in. `bookId` is required for "amazon",
+   * `bodOrderNumber` for "bod", and neither for "trial" — the API enforces it.
+   */
+  accessSource?: 'amazon' | 'bod' | 'trial';
+  bookId?: string;
+  bodOrderNumber?: string;
   /** ISO 3166-1 alpha-2 country code. */
   country: string;
   /** One of the values in AGE_RANGES (src/data/profile.ts). */

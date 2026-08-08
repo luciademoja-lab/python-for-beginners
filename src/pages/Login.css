@@ -142,6 +142,84 @@
   flex: 1;
 }
 
+/* --- Sign-up: the three ways in ---
+   Radio cards rather than a <select>: the choice changes which fields appear
+   below, so it has to be visible at a glance, not hidden behind a dropdown. */
+
+.path-picker {
+  border: none;
+  margin: 0 0 1.2rem;
+  padding: 0;
+}
+
+.path-picker legend {
+  padding: 0;
+  margin-bottom: 0.6rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.path-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.7rem 0.8rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.path-option:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.path-option.selected {
+  border-color: var(--primary-hover);
+  background: rgba(157, 78, 221, 0.16);
+}
+
+.path-option input[type='radio'] {
+  width: auto;
+  margin: 0.2rem 0 0;
+  accent-color: var(--primary-hover);
+  flex-shrink: 0;
+}
+
+.path-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.path-text strong {
+  font-size: 0.92rem;
+}
+
+.path-text small {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+.field-hint {
+  margin: -0.6rem 0 1rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.trial-note {
+  margin: 0 0 1.1rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 10px;
+  background: rgba(255, 140, 0, 0.12);
+  border: 1px solid rgba(255, 140, 0, 0.3);
+}
+
 /* ---------------- Responsive ----------------
    Shared by Login and Register (both use .auth-container / .auth-card). */
 

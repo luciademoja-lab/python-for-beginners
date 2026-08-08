@@ -81,6 +81,65 @@ describe('Register Page', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  // --- The three ways in (see backend/app/services/access.py) ---
+
+  it('asks only for what the chosen path needs', async () => {
+    renderWithProviders(<Register />);
+    // Amazon is the default: the printed code is the common case.
+    expect(screen.getByLabelText('Book Access ID')).toBeInTheDocument();
+    expect(screen.queryByLabelText('BoD order number')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByLabelText(/I bought it from BoD/));
+    expect(screen.queryByLabelText('Book Access ID')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('BoD order number')).toBeInTheDocument();
+
+    // Showing a code box to someone who hasn't bought the book is how you
+    // lose them, so the trial path shows neither.
+    await userEvent.click(screen.getByLabelText(/I don't have the book yet/));
+    expect(screen.queryByLabelText('Book Access ID')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('BoD order number')).not.toBeInTheDocument();
+  });
+
+  it('signs someone up for the trial without any code', async () => {
+    const fetchMock = mockFetch({
+      '/api/auth/register': { token: 'trial-token', user: { id: 2, name: 'Sam', email: 's@e.com' } },
+    });
+    renderWithProviders(<Register />);
+    await userEvent.click(screen.getByLabelText(/I don't have the book yet/));
+    await userEvent.type(screen.getByLabelText('Full Name'), 'Sam');
+    await userEvent.type(screen.getByLabelText('Email'), 's@e.com');
+    await userEvent.selectOptions(screen.getByLabelText('Country'), 'IT');
+    await userEvent.selectOptions(screen.getByLabelText('Age'), '25_34');
+    await userEvent.type(screen.getByLabelText('Password'), 'supersecret1');
+    await userEvent.type(screen.getByLabelText('Confirm Password'), 'supersecret1');
+    await userEvent.click(screen.getByRole('button', { name: 'Register' }));
+
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(body.accessSource).toBe('trial');
+    expect(body.bookId).toBe('');
+    expect(body.bodOrderNumber).toBe('');
+  });
+
+  it('sends the BoD order number so the coach can match it', async () => {
+    const fetchMock = mockFetch({
+      '/api/auth/register': { token: 'bod-token', user: { id: 3, name: 'Kim', email: 'k@e.com' } },
+    });
+    renderWithProviders(<Register />);
+    await userEvent.click(screen.getByLabelText(/I bought it from BoD/));
+    await userEvent.type(screen.getByLabelText('Full Name'), 'Kim');
+    await userEvent.type(screen.getByLabelText('Email'), 'k@e.com');
+    await userEvent.type(screen.getByLabelText('BoD order number'), 'BOD-99887');
+    await userEvent.selectOptions(screen.getByLabelText('Country'), 'IT');
+    await userEvent.selectOptions(screen.getByLabelText('Age'), '35_49');
+    await userEvent.type(screen.getByLabelText('Password'), 'supersecret1');
+    await userEvent.type(screen.getByLabelText('Confirm Password'), 'supersecret1');
+    await userEvent.click(screen.getByRole('button', { name: 'Register' }));
+
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(body.accessSource).toBe('bod');
+    expect(body.bodOrderNumber).toBe('BOD-99887');
+  });
+
   it('reveals the password when the toggle is pressed', async () => {
     renderWithProviders(<Register />);
     const input = screen.getByLabelText('Password');

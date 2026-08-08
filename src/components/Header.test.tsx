@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import Header from './organisms/Header/Header';
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { renderWithProviders } from '../test-utils';
+import { mockFetch, renderWithProviders } from '../test-utils';
 
 /**
  * Tests the header that the app actually renders (MainLayout mounts Header).
@@ -28,6 +28,34 @@ describe('Header', () => {
     renderWithProviders(<Header />);
     // An empty nav bar left visitors with nothing to explore.
     expect(screen.getByText('The book')).toBeInTheDocument();
-    expect(screen.getByText('Redeem your Book ID')).toBeInTheDocument();
+    // Points at /redeem, not /register: a stranger has no code to enter yet.
+    const claim = screen.getByText('Get your Book ID');
+    expect(claim).toBeInTheDocument();
+    expect(claim.closest('a')).toHaveAttribute('href', '/redeem');
+  });
+
+  it('gives a signed-in reader an envelope with the unread count', async () => {
+    localStorage.setItem('authToken', 'test-token');
+    mockFetch({
+      '/api/messages/unread': { unread: 2 },
+      '/api/auth/me': { id: 1, name: 'Sam', email: 'sam@example.com' },
+    });
+    renderWithProviders(<Header />);
+
+    const inbox = await screen.findByLabelText('Messages, 2 unread');
+    expect(inbox).toHaveAttribute('href', '/messages');
+    expect(screen.getByText('2')).toBeInTheDocument();
+  });
+
+  it('sends the coach to the back office instead, same envelope', async () => {
+    localStorage.setItem('authToken', 'test-token');
+    mockFetch({
+      '/api/messages/unread': { unread: 0 },
+      '/api/auth/me': { id: 1, name: 'Lumira', email: 'coach@example.com', isAdmin: true },
+    });
+    renderWithProviders(<Header />);
+
+    const inbox = await screen.findByLabelText('Messages');
+    expect(inbox).toHaveAttribute('href', '/admin#messages');
   });
 });

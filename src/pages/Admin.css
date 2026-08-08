@@ -258,3 +258,175 @@
   font-size: 0.8rem;
   box-shadow: none;
 }
+
+/* --- Learners --- */
+
+.admin-search {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  box-sizing: border-box;
+}
+
+.admin-search:focus {
+  outline: none;
+  border-color: var(--primary-hover);
+}
+
+.admin-waiting-note {
+  margin: 0 0 0.9rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  background: rgba(255, 140, 0, 0.14);
+  border: 1px solid rgba(255, 140, 0, 0.3);
+  font-size: 0.85rem;
+}
+
+.admin-table-wrapper,
+.table-wrapper {
+  overflow-x: auto;
+}
+
+/* Someone who has paid and is waiting on us: hardest thing on the page to
+   miss, on purpose. */
+.admin-table tr.row-awaiting {
+  background: rgba(255, 140, 0, 0.09);
+}
+
+.source-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.source-amazon {
+  background: rgba(46, 204, 113, 0.18);
+  color: #2ecc71;
+}
+
+.source-bod {
+  background: rgba(75, 139, 190, 0.22);
+  color: #79b8e8;
+}
+
+.source-trial {
+  background: rgba(255, 180, 0, 0.18);
+  color: #ffb400;
+}
+
+.btn-activate {
+  padding: 0.35em 0.8em;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  background: linear-gradient(135deg, #ff8c00, #ff5e00);
+  box-shadow: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-activate:hover {
+  background: linear-gradient(135deg, #ffa333, #ff7a2b);
+  transform: none;
+}
+
+.btn-activate:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* --- Inbox --- */
+
+.admin-inbox {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.admin-thread-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 50vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.admin-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-thread:hover {
+  background: rgba(255, 255, 255, 0.07);
+  transform: none;
+}
+
+.admin-thread.selected {
+  border-color: var(--primary-hover);
+  background: rgba(157, 78, 221, 0.18);
+}
+
+.admin-thread-name {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.admin-thread-badge {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ff5e00;
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-thread-panel h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+}
+
+/* The back office is used from a computer (see CLAUDE.md), but the inbox is
+   the one thing she'll want to answer from a phone. */
+@media (max-width: 700px) {
+  .admin-inbox {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-thread-list {
+    max-height: 30vh;
+  }
+}

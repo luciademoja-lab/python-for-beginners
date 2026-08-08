@@ -3,12 +3,15 @@ import { render } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import { AuthProvider } from './context/AuthContext';
+import { EntitlementsProvider } from './context/EntitlementsContext';
 
-/** Render with the app's providers (router + auth). */
+/** Render with the app's providers (router + auth + entitlements). */
 export const renderWithProviders = (ui: ReactNode) =>
   render(
     <BrowserRouter>
-      <AuthProvider>{ui}</AuthProvider>
+      <AuthProvider>
+        <EntitlementsProvider>{ui}</EntitlementsProvider>
+      </AuthProvider>
     </BrowserRouter>,
   );
 

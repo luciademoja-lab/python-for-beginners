@@ -1,0 +1,138 @@
+.messages-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.messages-card {
+  padding: 1.5rem 1.5rem 1.3rem;
+}
+
+.messages-card h1 {
+  margin-bottom: 0.4rem;
+  color: var(--primary-hover);
+  font-size: 1.5rem;
+}
+
+.messages-intro {
+  margin: 0 0 1.2rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.messages-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding: 0.5rem 0.25rem;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.messages-empty {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 1.5rem 0.5rem;
+  margin: 0;
+}
+
+.message-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  max-width: 78%;
+  padding: 0.6rem 0.85rem;
+  border-radius: 14px;
+  font-size: 0.9rem;
+}
+
+/* The coach on the left, the reader on the right — the arrangement everyone
+   already knows from every messaging app they've used. */
+.message-bubble.from-coach {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.07);
+  border-bottom-left-radius: 4px;
+}
+
+.message-bubble.from-me {
+  align-self: flex-end;
+  background: rgba(157, 78, 221, 0.28);
+  border-bottom-right-radius: 4px;
+}
+
+.message-who {
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.message-body {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message-time {
+  font-size: 0.68rem;
+  opacity: 0.55;
+  align-self: flex-end;
+}
+
+.messages-form {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-end;
+  margin-top: 1rem;
+}
+
+.messages-form textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 16px; /* below 16px iOS Safari zooms on focus */
+  resize: vertical;
+}
+
+.messages-form textarea:focus {
+  outline: none;
+  border-color: var(--primary-hover);
+}
+
+.messages-form button {
+  white-space: nowrap;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 600px) {
+  .messages-card {
+    padding: 1.1rem 1rem;
+  }
+
+  .message-bubble {
+    max-width: 88%;
+  }
+
+  .messages-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
