@@ -1,28 +1,33 @@
-.app-container {
+/* Sticky footer.
+ *
+ * ⚠️ These selectors must match the class names in
+ * `components/templates/MainLayout/MainLayout.tsx`. This file used to style
+ * `.app-container` and `.main-content`, which nothing renders — the layout was
+ * `.main-layout` / `.content-wrapper`. So the whole file was dead, and the
+ * footer simply sat under the content, riding up whenever a page was short.
+ * There's a test on MainLayout guarding the names now.
+ *
+ * The old file also carried `padding: 2rem` and `max-width: 1200px` for the
+ * content area. Those are deliberately not revived: every page already sets
+ * its own width and padding (`.admin-page`, `.messages-page`, `.auth-card`…),
+ * and switching them on now would silently reflow every screen of a site
+ * that's live. If a shared content width is ever wanted, it's a change to make
+ * on purpose and look at, not a side effect of fixing the footer.
+ */
+
+.main-layout {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  /* Phones: 100vh counts the browser's own chrome, so the footer ends up just
+     below the fold and the page scrolls for no reason. dvh is the visible
+     height; browsers that don't know it keep the line above. */
+  min-height: 100dvh;
 }
 
-.main-content {
-  flex: 1;
-  padding: 2rem;
-  max-width: 1200px;
-  margin: 0 auto;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-/* Tablet */
-@media (max-width: 900px) {
-  .main-content {
-    padding: 1.5rem 1rem;
-  }
-}
-
-/* Phone */
-@media (max-width: 600px) {
-  .main-content {
-    padding: 1rem 0.75rem;
-  }
+/* `1 0 auto`, not `1`: the content grows to fill a short page but is never
+   squeezed below its natural height on a long one. */
+.content-wrapper {
+  flex: 1 0 auto;
+  min-width: 0;
 }
