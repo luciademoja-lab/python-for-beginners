@@ -3,6 +3,8 @@ import { useAuth } from '../context/AuthContext';
 import { useState } from 'react';
 import { ApiError } from '../api/client';
 import { PasswordField } from '../components/PasswordField';
+import { Turnstile } from '../components/Turnstile';
+import { isTurnstileEnabled } from '../data/captcha';
 import { AGE_RANGES, COUNTRIES, guessCountryCode } from '../data/profile';
 import { BOOK_TITLE, purchaseUrl } from '../data/book';
 import '../pages/Login.css';
@@ -52,6 +54,9 @@ const Register = () => {
   const [ageRange, setAgeRange] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  // Empty until Cloudflare vouches for the browser — and empty again if the
+  // proof expires while the form is being filled in.
+  const [turnstileToken, setTurnstileToken] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,6 +85,10 @@ const Register = () => {
       setError('Please select your age range.');
       return;
     }
+    if (isTurnstileEnabled() && !turnstileToken) {
+      setError("Please complete the “I'm not a robot” check just below.");
+      return;
+    }
     setSubmitting(true);
     try {
       await register({
@@ -92,6 +101,7 @@ const Register = () => {
         bodOrderNumber: accessSource === 'bod' ? bodOrderNumber : '',
         country,
         ageRange,
+        turnstileToken,
       });
       navigate('/my-work');
     } catch (err) {
@@ -253,6 +263,8 @@ const Register = () => {
             placeholder="Type your password again"
             autoComplete="new-password"
           />
+          <Turnstile onToken={setTurnstileToken} />
+
           <button type="submit" className="btn-primary full-width" disabled={submitting}>
             {submitting ? 'Creating account…' : 'Register'}
           </button>

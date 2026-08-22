@@ -205,6 +205,14 @@
   line-height: 1.35;
 }
 
+/* Cloudflare draws its own box; this just keeps it from sitting flush against
+   the Register button. */
+.turnstile-holder {
+  display: flex;
+  justify-content: center;
+  margin: 0.5rem 0 0.25rem;
+}
+
 .field-hint {
   margin: -0.6rem 0 1rem;
   font-size: 0.78rem;

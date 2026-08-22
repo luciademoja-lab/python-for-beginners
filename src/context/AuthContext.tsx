@@ -31,6 +31,8 @@ export interface RegisterInput {
   country: string;
   /** One of the values in AGE_RANGES (src/data/profile.ts). */
   ageRange: string;
+  /** Cloudflare Turnstile proof that a browser filled the form. */
+  turnstileToken?: string;
 }
 
 interface AuthContextType {
