@@ -1,20 +1,77 @@
 /**
  * The book this site is the companion to.
  *
- * ⚠️ When the book goes live, set PURCHASE_URL to the real listing. That single
- * change turns the "Coming soon" button into a working buy button everywhere —
- * nothing else needs editing.
+ * ⚠️ Everything hinges on BOOK_ASIN. Empty it and every buy button in the app
+ * turns back into a disabled "Coming soon" on its own — that is the switch,
+ * there is nothing else to edit.
  */
+import { guessCountryCode } from './profile';
 
 export const BOOK_TITLE = 'Python Made Simple';
 export const BOOK_SUBTITLE = 'The Beginner-Friendly Crash Course to Start Coding Fast';
 
 /**
- * Amazon listing. Kept in the short /dp/ASIN form on purpose: the long URL
- * Amazon gives you is full of search-session tracking that would go stale and
- * leak how the link was found.
+ * Amazon's id for the book — the same on every marketplace.
+ *
+ * Only the ASIN is stored, never a full listing URL: the address Amazon shows
+ * in the bar is stuffed with search-session parameters (`crid`, `dib`, `sr`)
+ * that go stale and leak how the page was found.
  */
-export const PURCHASE_URL = 'https://www.amazon.com/dp/B0HC46YNP6';
+export const BOOK_ASIN = 'B0HC46YNP6';
+
+/**
+ * Which Amazon a visitor should be sent to.
+ *
+ * A book sold on every marketplace still has to be bought on the *right* one:
+ * an Italian sent to amazon.com sees import fees and a two-week delivery, and
+ * most of them leave. Countries with no Amazon of their own are mapped to the
+ * store that actually ships to them; anything unlisted falls back to .com,
+ * which sells worldwide.
+ */
+const MARKETPLACES: Record<string, string> = {
+  US: 'amazon.com',
+  CA: 'amazon.ca',
+  GB: 'amazon.co.uk',
+  IE: 'amazon.co.uk',
+  DE: 'amazon.de',
+  AT: 'amazon.de',
+  CH: 'amazon.de',
+  FR: 'amazon.fr',
+  BE: 'amazon.fr',
+  LU: 'amazon.fr',
+  MC: 'amazon.fr',
+  IT: 'amazon.it',
+  ES: 'amazon.es',
+  PT: 'amazon.es',
+  NL: 'amazon.nl',
+  PL: 'amazon.pl',
+  SE: 'amazon.se',
+  // The Nordics have no store of their own; .se is the one that ships there.
+  DK: 'amazon.se',
+  FI: 'amazon.se',
+  NO: 'amazon.se',
+  JP: 'amazon.co.jp',
+  AU: 'amazon.com.au',
+  NZ: 'amazon.com.au',
+  IN: 'amazon.in',
+};
+
+const DEFAULT_MARKETPLACE = 'amazon.com';
+
+/**
+ * The buy link for this visitor. Returns '' while the book has no ASIN, which
+ * is what every caller checks before drawing a working button.
+ *
+ * The country comes from the browser locale, not from the account: the home
+ * page sells to people who haven't signed up yet. Pass one explicitly to
+ * override — a signed-in reader's `country` is a better signal when you have it.
+ */
+export const purchaseUrl = (countryCode?: string): string => {
+  if (!BOOK_ASIN) return '';
+  const country = (countryCode || guessCountryCode()).toUpperCase();
+  const store = MARKETPLACES[country] ?? DEFAULT_MARKETPLACE;
+  return `https://www.${store}/dp/${BOOK_ASIN}`;
+};
 
 /**
  * How a reader gets their access code. Amazon ships identical copies, so a

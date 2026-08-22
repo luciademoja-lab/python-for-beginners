@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ApiError } from '../api/client';
 import { PasswordField } from '../components/PasswordField';
 import { AGE_RANGES, COUNTRIES, guessCountryCode } from '../data/profile';
-import { BOOK_TITLE, PURCHASE_URL } from '../data/book';
+import { BOOK_TITLE, purchaseUrl } from '../data/book';
 import '../pages/Login.css';
 
 /**
@@ -193,8 +193,8 @@ const Register = () => {
           {accessSource === 'trial' && (
             <p className="field-hint trial-note">
               You'll get 30 days and the first four modules, free. When you're ready,{' '}
-              {PURCHASE_URL ? (
-                <a href={PURCHASE_URL} target="_blank" rel="noreferrer">
+              {purchaseUrl() ? (
+                <a href={purchaseUrl()} target="_blank" rel="noreferrer">
                   the book
                 </a>
               ) : (

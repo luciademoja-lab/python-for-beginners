@@ -15,17 +15,18 @@
  */
 import { useEffect, useState } from 'react';
 import { api, ApiError } from '../api/client';
-import { PURCHASE_URL, BOOK_TITLE } from '../data/book';
+import { purchaseUrl, BOOK_TITLE } from '../data/book';
 import { useAuth } from '../context/AuthContext';
 import { useEntitlements } from '../context/EntitlementsContext';
 import { accessSummary } from '../data/access';
 import type { Entitlements } from '../data/access';
 import './BookWall.css';
 
-/** The buy button, or an honest "not yet" while PURCHASE_URL is empty. */
+/** The buy button, or an honest "not yet" while the book has no ASIN. */
 const BuyButton = ({ block = false }: { block?: boolean }) => {
   const className = `book-buy-btn${block ? ' full-width' : ''}`;
-  if (!PURCHASE_URL) {
+  const url = purchaseUrl();
+  if (!url) {
     return (
       <button type="button" className={className} disabled>
         {BOOK_TITLE} — coming soon
@@ -33,7 +34,7 @@ const BuyButton = ({ block = false }: { block?: boolean }) => {
     );
   }
   return (
-    <a className={className} href={PURCHASE_URL} target="_blank" rel="noreferrer">
+    <a className={className} href={url} target="_blank" rel="noreferrer">
       Get {BOOK_TITLE} →
     </a>
   );
@@ -178,11 +179,11 @@ export const BookCTA = () => {
       {offer && entitlements && (
         <button
           type="button"
-          className={`book-cta${awaiting ? ' book-cta-waiting' : ''}`}
+          className={`book-float${awaiting ? ' book-float-waiting' : ''}`}
           onClick={() => setOpen(true)}
         >
-          <span className="book-cta-icon">{awaiting ? '⏳' : '📕'}</span>
-          <span className="book-cta-text">
+          <span className="book-float-icon">{awaiting ? '⏳' : '📕'}</span>
+          <span className="book-float-text">
             <strong>{awaiting ? 'Order under review' : `Get ${BOOK_TITLE}`}</strong>
             <small>{accessSummary(entitlements)}</small>
           </span>

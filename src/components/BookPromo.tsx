@@ -4,7 +4,7 @@ import {
   BOOK_HIGHLIGHTS,
   BOOK_SUBTITLE,
   BOOK_TITLE,
-  PURCHASE_URL,
+  purchaseUrl,
 } from '../data/book';
 import { BRAND_NAME } from '../data/legal';
 import './BookPromo.css';
@@ -36,9 +36,9 @@ export const BookPromo = () => (
           ))}
         </ul>
 
-        {PURCHASE_URL ? (
+        {purchaseUrl() ? (
           <a
-            href={PURCHASE_URL}
+            href={purchaseUrl()}
             className="btn-primary large-btn book-cta"
             target="_blank"
             rel="noreferrer"

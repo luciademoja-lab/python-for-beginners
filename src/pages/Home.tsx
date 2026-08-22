@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { BookPromo } from '../components/BookPromo';
 import { Reviews } from '../components/Reviews';
-import { ACCESS_ID_LOCATION, PURCHASE_URL } from '../data/book';
+import { ACCESS_ID_LOCATION, purchaseUrl } from '../data/book';
 import './Home.css';
 
 const Home = () => {
@@ -29,9 +29,9 @@ const Home = () => {
               <Link to="/redeem" className="btn-primary large-btn">
                 I have the book — let me in
               </Link>
-              {PURCHASE_URL ? (
+              {purchaseUrl() ? (
                 <a
-                  href={PURCHASE_URL}
+                  href={purchaseUrl()}
                   className="btn-secondary large-btn"
                   target="_blank"
                   rel="noreferrer"

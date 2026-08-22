@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import Home from './Home';
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { mockFetch, renderWithProviders } from '../test-utils';
-import { PURCHASE_URL } from '../data/book';
+import { purchaseUrl } from '../data/book';
 
 describe('Home Page', () => {
   beforeEach(() => {
@@ -40,14 +40,14 @@ describe('Home Page', () => {
 
   it('sends visitors to the real listing now that the book is published', () => {
     renderWithProviders(<Home />);
-    // PURCHASE_URL is set, so the CTA must be a working link, not the
+    // The book has an ASIN, so the CTA must be a working link, not the
     // disabled "Coming soon" placeholder.
     // The hero and the book section both link out; both must point at the
     // real listing, not at the disabled placeholder.
     const ctas = screen.getAllByRole('link', { name: 'Get the book' });
     expect(ctas.length).toBe(2);
     for (const cta of ctas) {
-      expect(cta).toHaveAttribute('href', PURCHASE_URL);
+      expect(cta).toHaveAttribute('href', purchaseUrl());
       expect(cta).toHaveAttribute('target', '_blank');
     }
     expect(screen.queryByText('Coming soon')).not.toBeInTheDocument();
