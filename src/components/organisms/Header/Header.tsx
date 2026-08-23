@@ -37,7 +37,7 @@ const Header = () => {
              way back to the book once they'd scrolled past it. */
           <>
             <li><Link to="/#book">The book</Link></li>
-            <li><Link to="/redeem">Get your Book ID</Link></li>
+            <li><Link to="/register">Start free</Link></li>
           </>
         )}
       </ul>

@@ -25,8 +25,9 @@ const Home = () => {
         ) : (
           <>
             <div className="hero-cta">
-              {/* The honest primary action depends on whether they can buy yet. */}
-              <Link to="/redeem" className="btn-primary large-btn">
+              {/* Sign-up is the way in for everyone now: the book code goes in
+                  the form itself, and anyone without it can still start free. */}
+              <Link to="/register" className="btn-primary large-btn">
                 I have the book — let me in
               </Link>
               {purchaseUrl() ? (

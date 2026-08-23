@@ -17,7 +17,7 @@ describe('Home Page', () => {
   it('renders hero section correctly', () => {
     renderWithProviders(<Home />);
     expect(screen.getByText('Master Python, One Line at a Time')).toBeInTheDocument();
-    // Two honest paths for a stranger: redeem the book you own, or go buy it.
+    // Two honest paths for a stranger: sign up with the book you own, or buy it.
     expect(screen.getByText('I have the book — let me in')).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Get the book' }).length).toBeGreaterThan(0);
   });

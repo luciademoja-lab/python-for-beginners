@@ -10,7 +10,6 @@ import NotFound from './pages/NotFound';
 import Profile from './pages/Profile';
 import PublicProfile from './pages/PublicProfile';
 import VerifyEmail from './pages/VerifyEmail';
-import Redeem from './pages/Redeem';
 import Certificate from './pages/Certificate';
 import MyWork from './pages/MyWork';
 import Scores from './pages/Scores';
@@ -42,8 +41,6 @@ function App() {
           {/* Public profiles: the API answers 404 for anyone who kept theirs private. */}
           <Route path="/u/:userId" element={<ProtectedRoute><PublicProfile /></ProtectedRoute>} />
           <Route path="/verify-email" element={<VerifyEmail />} />
-          {/* Where the link/QR in the book lands. */}
-          <Route path="/redeem" element={<Redeem />} />
           <Route path="/certificate" element={<ProtectedRoute><Certificate /></ProtectedRoute>} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />

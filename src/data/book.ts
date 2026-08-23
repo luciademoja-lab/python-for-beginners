@@ -74,12 +74,16 @@ export const purchaseUrl = (countryCode?: string): string => {
 };
 
 /**
- * How a reader gets their access code. Amazon ships identical copies, so a
- * unique code cannot be printed in each one — the book carries a link to
- * /redeem instead, and the code is issued there.
+ * Where a reader finds their access code.
+ *
+ * ⚠️ This used to describe /redeem, a page that emailed a personal code to
+ * whatever address was typed in. It was removed in August 2026 after being
+ * used to send mail to strangers: a form that emails an arbitrary address is
+ * a weapon, whatever it was built for. The code is printed in the book, and
+ * the sign-up form is the only place it's entered.
  */
 export const ACCESS_ID_LOCATION =
-  'Follow the link in the bonus section at the end of the book to claim your personal access ID.';
+  'Your Book Access ID is in the bonus section at the end of the book — enter it when you sign up.';
 
 export const BOOK_HIGHLIGHTS = [
   'No confusing jargon and no endless theory — clear lessons you can follow from zero.',

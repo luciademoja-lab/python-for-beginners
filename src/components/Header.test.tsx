@@ -28,10 +28,11 @@ describe('Header', () => {
     renderWithProviders(<Header />);
     // An empty nav bar left visitors with nothing to explore.
     expect(screen.getByText('The book')).toBeInTheDocument();
-    // Points at /redeem, not /register: a stranger has no code to enter yet.
-    const claim = screen.getByText('Get your Book ID');
-    expect(claim).toBeInTheDocument();
-    expect(claim.closest('a')).toHaveAttribute('href', '/redeem');
+    // /register, not /redeem: that page emailed a code to any address typed
+    // into it and was used to mail strangers, so it no longer exists.
+    const start = screen.getByText('Start free');
+    expect(start).toBeInTheDocument();
+    expect(start.closest('a')).toHaveAttribute('href', '/register');
   });
 
   it('gives a signed-in reader an envelope with the unread count', async () => {
