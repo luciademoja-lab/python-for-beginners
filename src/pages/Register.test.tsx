@@ -4,6 +4,19 @@ import Register from './Register';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { mockFetch, renderWithProviders } from '../test-utils';
 
+/**
+ * The CAPTCHA is on in production, but these tests are about the form: the
+ * three paths, the fields each one asks for, what reaches the API. So it's off
+ * by default here and switched on only in the test that's about it.
+ */
+const captcha = { on: false };
+vi.mock('../data/captcha', () => ({
+  get TURNSTILE_SITE_KEY() {
+    return captcha.on ? '0xTEST' : '';
+  },
+  isTurnstileEnabled: () => captcha.on,
+}));
+
 /** Fill every required field with valid values. */
 const fillForm = async (overrides: { password?: string; confirmPassword?: string } = {}) => {
   const password = overrides.password ?? 'supersecret1';
@@ -21,6 +34,20 @@ describe('Register Page', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     localStorage.clear();
+    captcha.on = false;
+  });
+
+  it('will not submit without the CAPTCHA when one is required', async () => {
+    captcha.on = true;
+    const fetchMock = mockFetch({ '/api/auth/register': { token: 'x', user: {} } });
+    renderWithProviders(<Register />);
+    await fillForm();
+    await userEvent.click(screen.getByRole('button', { name: 'Register' }));
+
+    // Said here rather than letting the server answer 400: the reader would
+    // otherwise get "we couldn't confirm you're human" with no idea what to do.
+    expect(await screen.findByText(/not a robot/i)).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('renders registration form with book ID', () => {
