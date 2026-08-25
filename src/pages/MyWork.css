@@ -336,3 +336,28 @@
   color: var(--text-secondary);
   margin-bottom: 1.3rem;
 }
+
+/* Run / Next / Start over sit together, so the header keeps one row. */
+.editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.reset-btn {
+  padding: 0.45em 0.9em;
+  font-size: 0.85rem;
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .editor-actions {
+    gap: 0.4rem;
+  }
+
+  .reset-btn {
+    font-size: 0.8rem;
+    padding: 0.4em 0.7em;
+  }
+}

@@ -22,16 +22,36 @@ interface Module {
   exercises: Exercise[];
 }
 
+interface Completion {
+  moduleIdx: number;
+  exerciseIdx: number;
+  points: number;
+  completedAt: string;
+  /** What the reader wrote. Null for work finished before we kept it. */
+  code: string | null;
+}
+
 interface Progress {
   unlockedModuleIdx: number;
   unlockedExerciseIdx: number;
   totalPoints: number;
+  completions?: Completion[];
+}
+
+/** Key for the saved-solutions map: one entry per exercise. */
+const slot = (mIdx: number, eIdx: number) => `${mIdx}:${eIdx}`;
+
+/** A Python dict handed back across the JS bridge. */
+interface PyNamespace {
+  set(name: string, value: unknown): void;
+  destroy(): void;
 }
 
 // Minimal typing for the Pyodide runtime loaded from the CDN
 interface Pyodide {
-  runPythonAsync(code: string): Promise<unknown>;
+  runPythonAsync(code: string, options?: { globals?: PyNamespace }): Promise<unknown>;
   setStdout(opts: { batched: (msg: string) => void }): void;
+  toPy(obj: unknown): PyNamespace;
   globals: { set(name: string, value: unknown): void };
 }
 
@@ -56,6 +76,9 @@ const MyWork = () => {
   const [totalPoints, setTotalPoints] = useState(0);
   const [selectedModuleIdx, setSelectedModuleIdx] = useState(0);
   const [selectedExerciseIdx, setSelectedExerciseIdx] = useState(0);
+  // Solutions already saved on the server, so reopening a finished exercise
+  // shows the reader's own work rather than an empty starter file.
+  const [savedCode, setSavedCode] = useState<Record<string, string>>({});
 
   // Editor / run state
   const [code, setCode] = useState('');
@@ -77,6 +100,13 @@ const MyWork = () => {
           api.get<Progress>('/api/progress'),
         ]);
         setModules(mods);
+        setSavedCode(
+          Object.fromEntries(
+            (progress.completions ?? [])
+              .filter((c) => c.code)
+              .map((c) => [slot(c.moduleIdx, c.exerciseIdx), c.code as string]),
+          ),
+        );
         setUnlockedModuleIdx(progress.unlockedModuleIdx);
         setUnlockedExerciseIdx(progress.unlockedExerciseIdx);
         setTotalPoints(progress.totalPoints);
@@ -125,20 +155,26 @@ const MyWork = () => {
   // Reset editor when exercise changes
   useEffect(() => {
     if (!currentExercise) return;
+    // Their own solution if they've solved this one, otherwise the starter.
+    const saved = savedCode[slot(selectedModuleIdx, selectedExerciseIdx)];
     // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional editor reset on exercise change
-    setCode(currentExercise.starterCode);
+    setCode(saved ?? currentExercise.starterCode);
     setOutput('Ready to run…');
     setValidationMsg('');
     setShowHint(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedModuleIdx, selectedExerciseIdx, modules]);
 
-  const reportCompletion = async () => {
+  const reportCompletion = async (solution: string) => {
     try {
       const resp = await api.post<Progress & { pointsAwarded: number }>(
         '/api/progress/complete',
-        { moduleIdx: selectedModuleIdx, exerciseIdx: selectedExerciseIdx },
+        { moduleIdx: selectedModuleIdx, exerciseIdx: selectedExerciseIdx, code: solution },
       );
+      setSavedCode((current) => ({
+        ...current,
+        [slot(selectedModuleIdx, selectedExerciseIdx)]: solution,
+      }));
       setUnlockedModuleIdx(resp.unlockedModuleIdx);
       setUnlockedExerciseIdx(resp.unlockedExerciseIdx);
       setTotalPoints(resp.totalPoints);
@@ -162,18 +198,27 @@ const MyWork = () => {
       },
     });
 
+    // ⚠️ A fresh namespace for every single run. Pyodide keeps one interpreter
+    // for the whole page, so without this the variables from the last attempt
+    // — and from every earlier exercise — are still defined. A reader could
+    // comment out their answer, press Run, and the check would pass on the
+    // leftover from a minute ago. That is exactly what happened.
+    const ns = pyodideRef.current.toPy({});
+
     try {
-      await pyodideRef.current.runPythonAsync(code);
+      await pyodideRef.current.runPythonAsync(code, { globals: ns });
 
       if (currentExercise.testCode) {
-        pyodideRef.current.globals.set('__captured_output__', captured.trim());
-        await pyodideRef.current.runPythonAsync(currentExercise.testCode);
+        // Into the same namespace the code just ran in, so `globals()` inside
+        // the check sees the reader's variables and nothing else.
+        ns.set('__captured_output__', captured.trim());
+        await pyodideRef.current.runPythonAsync(currentExercise.testCode, { globals: ns });
         setValidationMsg('✅ Correct!');
-        await reportCompletion();
+        await reportCompletion(code);
       } else {
         if (captured.trim().length > 0) {
           setValidationMsg('✅ Correct!');
-          await reportCompletion();
+          await reportCompletion(code);
         } else {
           setValidationMsg('❌ Nothing was printed. Did you use print()?');
         }
@@ -191,6 +236,9 @@ const MyWork = () => {
         setValidationMsg('❌ Error occurred while running your code.');
       }
     } finally {
+      // The namespace lives on the Python side of the bridge; without this it
+      // leaks memory on every run, and 97 exercises is a lot of runs.
+      ns.destroy();
       setIsRunning(false);
     }
   };
@@ -372,19 +420,36 @@ const MyWork = () => {
         <div className="editor-section glass-panel">
           <div className="editor-header">
             <h3>Code Editor</h3>
-            {isSuccess ? (
-              <button className="btn-primary run-btn" onClick={moveToNext}>
-                Next Exercise
-              </button>
-            ) : (
-              <button
-                className="btn-primary run-btn"
-                onClick={runCode}
-                disabled={isRunning}
-              >
-                {isRunning ? 'Running…' : 'Run Code'}
-              </button>
-            )}
+            <div className="editor-actions">
+              {/* Only offered once there's something to undo. Reopening a
+                  finished exercise brings back your own solution, and this is
+                  the way back to a blank page if you'd rather try again. */}
+              {code !== currentExercise.starterCode && (
+                <button
+                  className="btn-secondary reset-btn"
+                  onClick={() => {
+                    setCode(currentExercise.starterCode);
+                    setOutput('Ready to run…');
+                    setValidationMsg('');
+                  }}
+                >
+                  Start over
+                </button>
+              )}
+              {isSuccess ? (
+                <button className="btn-primary run-btn" onClick={moveToNext}>
+                  Next Exercise
+                </button>
+              ) : (
+                <button
+                  className="btn-primary run-btn"
+                  onClick={runCode}
+                  disabled={isRunning}
+                >
+                  {isRunning ? 'Running…' : 'Run Code'}
+                </button>
+              )}
+            </div>
           </div>
           <div className="editor-wrapper">
             <CodeMirror
