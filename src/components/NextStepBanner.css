@@ -1,0 +1,69 @@
+/* Deliberately quieter than everything above it: no gradient, no orange, no
+   hover lift. It is a recommendation at the end of the page, not a third call
+   to action competing with the book. */
+
+.next-step {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 1.4rem 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.next-step-body {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.next-step-eyebrow {
+  margin: 0 0 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary-hover);
+  opacity: 0.85;
+}
+
+.next-step h3 {
+  margin: 0 0 0.45rem;
+  font-size: 1.15rem;
+}
+
+.next-step-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  max-width: 62ch;
+}
+
+.next-step-link {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .next-step {
+    padding: 1.1rem 1.1rem 1.2rem;
+    gap: 1rem;
+  }
+
+  .next-step h3 {
+    font-size: 1.05rem;
+  }
+
+  /* Full width so the tap target is comfortable, and last in the flow so the
+     text is read before the button is offered. */
+  .next-step-link {
+    width: 100%;
+    text-align: center;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

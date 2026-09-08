@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { BookPromo } from '../components/BookPromo';
 import { Reviews } from '../components/Reviews';
+import { NextStepBanner } from '../components/NextStepBanner';
 import { ACCESS_ID_LOCATION, purchaseUrl } from '../data/book';
 import './Home.css';
 
@@ -74,6 +75,10 @@ const Home = () => {
 
       {/* Renders nothing until there are enough approved reviews. */}
       <Reviews />
+
+      {/* Last on the page on purpose: the only link that sends a visitor
+          somewhere else sits below everything that pays for this one. */}
+      <NextStepBanner />
     </div>
   );
 };
